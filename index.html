@@ -2718,6 +2718,24 @@ const FX={
  bravo:()=>{FX.fanfare();FX.applause(2.6,.55)},
  rate:()=>{FX.sad()}
 };
+/* ---- vrais sons (Wikimedia Commons, domaine public / CC0 / CC BY) — repli sur les sons synthétisés ---- */
+const SND_B="https://upload.wikimedia.org/wikipedia/commons/";
+const SND={
+ ding:{u:"c/ce/Airplane_Chime_Sound_Effect.ogg",a:.7,d:2.2,v:.9},
+ buzz:{u:"5/55/Buzzer.wav",a:0,d:1.6,v:.7},
+ coin:{u:"7/70/Cash_register.ogg",a:0,d:2.2,v:.6},
+ drum:{u:"c/c4/Drum_Roll_Intro.ogg",a:0,d:4,v:.9},
+ applause:{u:"1/1b/Clapping_hurray_%28cropped%29.oga",a:0,d:9.8,v:.55},
+ fanfare:{u:"f/f5/Gregodactyl_and_Momosaurus_Rex_-_76_-_Headphone_Tada.ogg",a:0,d:3.6,v:.8},
+ sad:{u:"3/35/Sad_Trombone-Joe_Lamb-665429450.ogg",a:0,d:4.2,v:.8}
+};
+function sndLoad(){if(MODE!=="tv"||sndLoad.done)return;sndLoad.done=1;for(const k in SND){const o=SND[k],el=new Audio();el.preload="auto";el.addEventListener("canplaythrough",()=>o.ok=1,{once:true});el.addEventListener("error",()=>o.ok=0);el.src=SND_B+o.u;el.load();o.el=el}}
+function sndPlay(k,dur,vol){const o=SND[k];if(!o||!o.ok)return false;try{const el=o.el.cloneNode();const v=Math.min(1,o.v*(vol==null?1:vol*2));el.volume=v;el.currentTime=o.a;const p=el.play();if(p&&p.catch)p.catch(()=>{});const len=Math.min(dur||o.d,o.d),t0=performance.now(),fade=.5;
+ const iv=setInterval(()=>{const t=(performance.now()-t0)/1000;if(t>=len){clearInterval(iv);el.pause();return}if(t>len-fade)el.volume=Math.max(0,v*(len-t)/fade)},50)}catch(e){return false}return true}
+for(const k in SND){const synth=FX[k];FX[k]=(...a)=>{if(!sndPlay(k,k==="applause"?(a[0]||2.2)+.8:0,k==="applause"?a[1]:null))synth(...a)}}
+FX.good=()=>{FX.ding();setTimeout(()=>FX.applause(1.8,.35),250)};
+FX.bravo=()=>{FX.fanfare();setTimeout(()=>FX.applause(3,.55),300)};
+addEventListener("pointerdown",sndLoad);addEventListener("keydown",sndLoad);setTimeout(sndLoad,500);
 /* ---- effets visuels (écran TV) ---- */
 const fxl=document.createElement("div");fxl.id="fxl";document.body.appendChild(fxl);
 function confetti(n=90){if(MODE!=="tv"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const cols=["#f3b331","#ef8a22","#c4441c","#2e7a6c","#fdf2de","#6e1d2b"];let h="";for(let k=0;k<n;k++){h+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[k%6]};animation-delay:${Math.random()*.5}s;animation-duration:${1.8+Math.random()*1.6}s;--r:${Math.random()*720-360}deg;--x:${Math.random()*30-15}vw;width:${8+Math.random()*10}px;height:${10+Math.random()*14}px"></i>`}const w=document.createElement("div");w.innerHTML=h;fxl.appendChild(w);setTimeout(()=>w.remove(),4200)}
