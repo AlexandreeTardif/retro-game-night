@@ -2814,9 +2814,10 @@ const fXs=k=>(S.xs&&S.xs[k])||0;
 function feudPot(){if(!isF())return 0;const it=curF();return S.fs.reduce((t,j)=>t+(it.a[j]?it.a[j][2]:0),0)}
 /* ---- musique sur la TV (Devine la chanson) : extraits iTunes de 30 s, YouTube caché en secours ---- */
 const IT_B="https://audio-ssl.itunes.apple.com/itunes-assets/";
-const tuneOn=()=>S.g==="tune"&&!S.test;
-const tuneId=()=>tuneOn()?(YTID[idx()]||""):"";
-const tuneHas=()=>tuneOn()&&!!((ITP[idx()]||[])[1]||YTID[idx()]);
+const tuneOn=()=>S.g==="tune";
+const ITPx=()=>S.test?[]:ITP;
+const tuneId=()=>tuneOn()&&!S.test?(YTID[idx()]||""):"";
+const tuneHas=()=>tuneOn()&&(S.test||!!((ITP[idx()]||[])[1]||YTID[idx()]));
 let YTP=null,ytReady=false,ytKey=null,ytWait=0,ENG="",AUD=null;
 function muState(st,err){S.mu=Object.assign(S.mu||{},{st});if(err!==undefined)S.mu.err=err;save();broadcast()}
 function ytInit(){if(MODE!=="tv"||ytInit.done)return;ytInit.done=1;const d=document.createElement("div");d.id="ytwrap";d.innerHTML='<div id="ytp"></div>';document.body.appendChild(d);
@@ -2828,13 +2829,13 @@ function ytInit(){if(MODE!=="tv"||ytInit.done)return;ytInit.done=1;const d=docum
  const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc);tuneSync()}
 function stopAll(){clearTimeout(ytWait);try{AUD&&AUD.pause()}catch(e){}try{YTP&&ytReady&&YTP.stopVideo()}catch(e){}}
 function startYT(key){const id=tuneId();if(!id){ENG="";muState("",1);return}ENG="yt";const go=()=>{if(ytKey!==key)return;if(!ytReady)return void(ytWait=setTimeout(go,500));try{YTP.loadVideoById(id)}catch(e){}};go()}
-async function itRetry(){const key=ytKey,i=idx(),s=TUNE[i],e=ITP[i]||[];if(AUD.dataset.retry===key){startYT(key);return}AUD.dataset.retry=key;
+async function itRetry(){const key=ytKey,i=idx(),s=TUNE[i],e=ITPx()[i]||[];if(AUD.dataset.retry===key){startYT(key);return}AUD.dataset.retry=key;
  try{const q=e[0]?"lookup?id="+e[0]:"search?country=CA&entity=song&limit=1&term="+encodeURIComponent((Array.isArray(s[1])?s[1][1]:s[1])+" "+(Array.isArray(s[0])?s[0][1]:s[0]));
   const d=await (await fetch("https://itunes.apple.com/"+q)).json();const u=d.results&&d.results[0]&&d.results[0].previewUrl;if(ytKey!==key)return;if(u){AUD.src=u;AUD.play().catch(()=>{})}else startYT(key)}catch(x){if(ytKey===key)startYT(key)}}
-function tuneSync(){if(MODE!=="tv"||!AUD)return;const on=tuneHas();const key=on?S.g+idx():null;if(key===ytKey)return;ytKey=key;stopAll();ENG="";
+function tuneSync(){if(MODE!=="tv"||!AUD)return;const on=tuneHas();const key=on?S.g+idx()+(S.test?"t":""):null;if(key===ytKey)return;ytKey=key;stopAll();ENG="";
  if(!on)return;
- S.mu={st:"",err:0};const p=(ITP[idx()]||[])[1];const delay=document.querySelector(".intro")?4600:700;
- ytWait=setTimeout(()=>{if(ytKey!==key)return;if(p){ENG="it";delete AUD.dataset.retry;AUD.src=IT_B+p;AUD.currentTime=0;AUD.play().catch(()=>{})}else startYT(key)},delay)}
+ S.mu={st:"",err:0};const p=(ITPx()[idx()]||[])[1];const delay=document.querySelector(".intro")?4600:700;
+ ytWait=setTimeout(()=>{if(ytKey!==key)return;delete AUD.dataset.retry;ENG="it";if(p){AUD.src=IT_B+p;AUD.currentTime=0;AUD.play().catch(()=>{})}else itRetry()},delay)}
 window.__rgnYT=()=>({eng:ENG,src:AUD&&AUD.currentSrc.slice(-30),t:AUD&&AUD.currentTime,paused:AUD&&AUD.paused,yt:(()=>{try{return YTP.getVideoData().title}catch(e){return null}})(),mu:S.mu,i:idx()});
 function muCmd(v){if(!tuneHas())return;try{if(ENG==="it"){if(v==="pp"){AUD.paused?AUD.play().catch(()=>{}):AUD.pause()}else if(v==="rs"){AUD.currentTime=0;AUD.play().catch(()=>{})}else if(v==="fw"){AUD.currentTime=Math.min((AUD.duration||30)-1,AUD.currentTime+10);AUD.play().catch(()=>{})}}
  else if(ENG==="yt"&&ytReady){if(v==="pp"){YTP.getPlayerState()===1?YTP.pauseVideo():YTP.playVideo()}else if(v==="rs"){YTP.seekTo(0,true);YTP.playVideo()}else if(v==="fw"){YTP.seekTo((YTP.getCurrentTime()||0)+15,true);YTP.playVideo()}}}catch(e){}}
