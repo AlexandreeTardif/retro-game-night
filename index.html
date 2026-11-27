@@ -88,6 +88,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .team:hover .qk{display:flex}
 .team .qk button{min-height:32px;padding:2px 10px;font-size:14px;background:var(--ink)}
 .team.bump .ts{animation:bump .5s}
+.team.turn{box-shadow:0 0 0 .5vh var(--ma),0 0 3vh var(--ma),0 6px 0 #0003;animation:turnp 1.4s ease-in-out infinite}
+@keyframes turnp{50%{box-shadow:0 0 0 .8vh var(--ma),0 0 5vh var(--ma),0 6px 0 #0003}}
+.team .turnb{position:absolute;top:-2.6em;left:50%;transform:translateX(-50%);background:var(--ma);color:var(--ink);font-family:Righteous;font-size:clamp(12px,min(1.2vw,2.1vh),72px);padding:.2em .9em;border-radius:999px;white-space:nowrap;box-shadow:0 3px 0 #0003}
+.team .tx{font-family:Shrikhand;color:#fff;background:#b3261e;border-radius:12px;padding:0 .35em;font-size:clamp(16px,min(1.8vw,3.2vh),108px);letter-spacing:.08em;min-width:1.2em;text-align:center}
+.fturn{display:inline-flex;align-items:center;gap:.5em;margin:.6vh auto 1vh;padding:.35em 1.1em;border-radius:999px;background:var(--c);color:#fff;font-family:Righteous;font-size:clamp(16px,min(1.9vw,3.4vh),114px);box-shadow:0 4px 0 #0003}
+.fturn b{font-family:Shrikhand;font-weight:400}.fturn .en{display:inline;font-size:.75em;margin:0}.fturn .en::before{content:" / ";opacity:.6}
+.fturn.steal{animation:turnp2 .8s ease-in-out infinite}@keyframes turnp2{50%{transform:scale(1.05)}}
+.fx3{display:inline-flex;gap:.2em;margin-left:.4em}.fx3 i{font-style:normal;font-family:Shrikhand;color:#ffffff40;background:#0003;border-radius:8px;padding:0 .25em}.fx3 i.on{color:#fff;background:#b3261e}
 @keyframes bump{40%{transform:scale(1.25)}}
 .clock{font-family:Shrikhand;font-size:clamp(34px,min(4.4vw,7.83vh),270px);color:var(--ink);background:var(--mu);border-radius:28px;padding:0 .45em;box-shadow:0 6px 0 #0003;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
 .clock.run{background:var(--or)}
@@ -2797,9 +2805,11 @@ const broadcast=()=>{if(MODE==="tv")send("state",{S,at:Date.now()})};
 const cmd=(a,x={})=>{const c=Object.assign({a},x);if(MODE==="tv")apply(c);else{c.who=ME;send("cmd",c)}};
 
 /* ---------------- ACTIONS (TV owns state) ---------------- */
-function resetItem(){S.rev=0;S.fs=[];S.x=0;const g=game(S.g);const d=g?g.t:60;S.tm={d,end:0,left:d*1000}}
+function resetItem(){S.rev=0;S.fs=[];S.x=0;S.ft=-1;S.xs=[0,0];S.st=0;const g=game(S.g);const d=g?g.t:60;S.tm={d,end:0,left:d*1000}}
 const isF=()=>S.g==="feud"||S.g==="demo";
 const curF=()=>(S.g==="demo"?DEMO:FEUD)[S.i[S.g]||0];
+const fTurn=()=>{if(!isF()||!(S.ft>=0))return -1;return S.st===1?1-S.ft:S.ft};
+const fXs=k=>(S.xs&&S.xs[k])||0;
 function feudPot(){if(!isF())return 0;const it=curF();return S.fs.reduce((t,j)=>t+(it.a[j]?it.a[j][2]:0),0)}
 /* ---- musique sur la TV (Devine la chanson) : extraits iTunes de 30 s, YouTube caché en secours ---- */
 const IT_B="https://audio-ssl.itunes.apple.com/itunes-assets/";
@@ -2837,8 +2847,9 @@ function apply(c){
  case "goto":if(g){S.i[S.g]=Math.max(0,Math.min(n-1,c.n|0));resetItem()}break;
  case "rev":S.rev=S.rev?0:1;if(S.rev){play(S.g==="price"||S.g==="tune"?"fanfare":"ding");confetti(40)}break;
  case "fr":{if(!isF())break;const j=c.j|0,it=curF();if(!it.a[j])break;const k=S.fs.indexOf(j);if(k<0){S.fs.push(j);play("good");confetti(50)}else S.fs.splice(k,1);break}
- case "x":S.x=Math.min(3,S.x+1);S.xf++;play("bad");shake();break;
- case "x0":S.x=0;break;
+ case "x":{if(!S.xs)S.xs=[0,0];const k=fTurn();if(k<0){S.x=Math.min(3,S.x+1)}else if(S.st===1){S.xs[k]=1;S.x=1;S.st=2}else if(S.st!==2){S.xs[k]=Math.min(3,S.xs[k]+1);S.x=S.xs[k];if(S.xs[k]>=3)S.st=1}S.xf++;play("bad");shake();break}
+ case "x0":S.x=0;S.xs=[0,0];S.st=0;break;
+ case "ft":S.ft=(c.t===0||c.t===1)?c.t:-1;S.xs=[0,0];S.st=0;S.x=0;play("ding");break;
  case "pot":{const t=S.teams[c.t];if(t){const v=feudPot();t.s+=v;play("bravo");bump(c.t);popPts(c.t,v);confetti(110)}break}
  case "sc":{const t=S.teams[c.t];if(t){const v=+c.d||0;t.s+=v;if(v>0){play("coin");setTimeout(()=>FX.applause(1.2,.3),120);if(v>=50)confetti(70)}else{play("sad")}bump(c.t);popPts(c.t,v)}break}
  case "tn":{const t=S.teams[c.t];if(t&&typeof c.v==="string")t.n=c.v.slice(0,28)||t.n;break}
@@ -2900,7 +2911,12 @@ function fit(){const st=tvEl.querySelector(".stage"),c=st&&st.firstElementChild;
  const w=c.offsetWidth,h=c.offsetHeight;if(!w||!h)return;const k=Math.min(1.35,aw/w,ah/h);if(Math.abs(k-1)>.01)c.style.transform=`scale(${k.toFixed(3)})`}
 addEventListener("resize",()=>{if(MODE==="tv")fit()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(MODE==="tv")fit()});
-const teamHtml=k=>{const t=S.teams[k];return `<div class="team ${k?"b":""}"><span class="tn" contenteditable="true" spellcheck="false" data-t="${k}">${esc(TN(t))}</span><span class="ts">${t.s}</span><span class="qk"><button data-s="${k}" data-d="10">+10</button><button data-s="${k}" data-d="20">+20</button><button data-s="${k}" data-d="-10">−10</button></span></div>`};
+function feudBanner(){const k=fTurn();if(k<0)return `<div class="xs">${"✕ ".repeat(S.x)}</div>`;const n=esc(TN(S.teams[k])),o=esc(TN(S.teams[1-k]));
+ const x=`<span class="fx3">${[0,1,2].map(j=>`<i class="${j<fXs(S.ft)?"on":""}">✕</i>`).join("")}</span>`;
+ if(S.st===1)return `<div class="fturn steal" style="--c:${k?"var(--ru)":"var(--te)"}">⚡ ${TP("Vol ! Une seule chance pour","Steal! One guess for")} <b>${n}</b></div>`;
+ if(S.st===2)return `<div class="fturn" style="--c:#b3261e">✕ ${TP("Vol raté ! La cagnotte va à","Steal failed! The pot goes to")} <b>${esc(TN(S.teams[S.ft]))}</b></div>`;
+ return `<div class="fturn" style="--c:${k?"var(--ru)":"var(--te)"}">🎯 ${TP("À l'équipe","Team")} <b>${n}</b> ${TP("de jouer","to play")} ${x}</div>`}
+const teamHtml=k=>{const t=S.teams[k];const tu=fTurn()===k;const fx=isF()&&S.ft>=0?`<span class="tx">${"✕".repeat(fXs(k))||"&nbsp;"}</span>`:"";return `<div class="team ${k?"b":""} ${tu?"turn":""}">${tu?`<span class="turnb">${S.st===1?TP("Vol !","Steal!"):TP("À vous !","Your turn!")}</span>`:""}<span class="tn" contenteditable="true" spellcheck="false" data-t="${k}">${esc(TN(t))}</span>${fx}<span class="ts">${t.s}</span><span class="qk"><button data-s="${k}" data-d="10">+10</button><button data-s="${k}" data-d="20">+20</button><button data-s="${k}" data-d="-10">−10</button></span></div>`};
 function tvStage(){
  const i=idx(),r=S.rev,A=(txt)=>`<div class="ans ${r?"show":"hid"}">${r?txt:"&nbsp;"}</div>`;
  switch(S.g){
@@ -2909,7 +2925,7 @@ function tvStage(){
   if(p.r===2){q=T(`Plus ou moins que <span class="tag">${money(p.ref)}</span> ?`,`Higher or lower than <span class="tag">${money(p.ref)}</span>?`);ans=`${p.p>p.ref?TP("PLUS","HIGHER"):TP("MOINS","LOWER")} · ${money(p.p)}`}
   if(p.r===3){q=T("Combien ça coûtait en 1935 ? Et en 2026 ?","What did it cost in 1935? And in 2026?");ans=`1935 : ${money(p.old)}<br><span style="font-size:.7em">2026 : ${money(p.p)}</span>`}
   return `<div class="big">${p.e}</div><p class="q">${L(p.n)}</p><div class="meta">${L(p.d)} · ${L(p.s)}</div><p class="q" style="font-size:clamp(18px,2.2vw,44px);color:var(--te)">${q}</p>${A(ans)}<div class="small" style="margin-top:1vh">${T("Prix approximatifs, nov. 2026","Approximate prices, Nov 2026")}</div>`}
- case "demo":case "feud":{const f=curF();return `<div class="meta">${TP("Nous avons sondé 100 personnes","We surveyed 100 people")}</div><p class="q">${L(f.q)}</p><div class="xs">${"✕ ".repeat(S.x)}</div><div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
+ case "demo":case "feud":{const f=curF();return `<div class="meta">${TP("Nous avons sondé 100 personnes","We surveyed 100 people")}</div><p class="q">${L(f.q)}</p>${feudBanner()}<div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
  case "taste":{const t=TASTE[i];return `<p class="q">${L(t.n)}</p><p class="rules" style="text-align:center">${L(t.d)}</p><div class="plates">${["A","B","C","D"].map(x=>`<div class="plate">${x}</div>`).join("")}</div><div class="crit">${t.c.map(c=>`<span class="pill">${L(c)}</span>`).join("")}</div><div class="meta">${L(t.p)}</div>${A(T("Dévoilez les étiquettes !","Reveal the labels!"))}`}
  case "tune":{const s=TUNE[i];return `<div class="vinyl"></div><p class="q" style="margin-top:2vh">${TP("Chanson","Song")} #${i+1}</p>${A(`${L(s[0])}<br><span style="font-size:.55em">${L(s[1])} · ${s[2]}</span>`)}`}
  case "pw":return `<p class="meta">${TP("Mot","Word")} #${i+1} / ${PW.length}</p><p class="q">${T("Un indice d'un seul mot à la fois !","One-word clues only!")}</p>${r?`<div class="pw ans show" style="background:none;box-shadow:none">${L(PW[i])}</div>`:A("")}`;
@@ -3018,7 +3034,7 @@ function hostCard(g){
  const i=idx(),n=DATA[S.g].length;let q="",a="",extra="";
  switch(S.g){
  case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${L(p.s)}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?TP("PLUS","HIGHER"):TP("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
- case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${TP("Réponse dite par l'équipe…","Team's answer…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(TN(S.teams[0]))}</button><button class="tb" data-pot="1">→ ${esc(TN(S.teams[1]))}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
+ case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${TP("Réponse dite par l'équipe…","Team's answer…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`${feudHostTurn()}<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${fTurn()<0?T("Faute","Strike")+` (${S.x})`:T("Faute pour","Strike for")+" "+esc(TN(S.teams[fTurn()]))}</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(TN(S.teams[0]))}</button><button class="tb" data-pot="1">→ ${esc(TN(S.teams[1]))}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
  case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation :","Prep:")}</b> ${L(t.h)}</p>`;break}
  case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${L(s[0])} · ${L(s[1])} (${s[2]})`;const mid=tuneHas();const mu=S.mu||{};extra=(mid&&!mu.err?`<div class="row" style="margin-top:8px"><button data-mu="rs">⏮ ${T("Du début","Restart")}</button><button data-mu="pp" style="background:var(--te);color:#fff">${mu.st==="play"?"⏸ "+T("Pause","Pause"):"▶ "+T("Jouer","Play")}</button><button data-mu="fw">⏩ +10 s</button></div><p class="small">${T("L'extrait (30 s) joue sur la télé, le titre reste caché.","The 30 s clip plays on the TV, the title stays hidden.")}</p>`:(mid?`<p class="small" style="color:#b3261e">${T("Cette vidéo ne peut pas jouer sur la télé : utilise le lien.","This video cannot play on the TV: use the link.")}</p>`:""))+`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((Array.isArray(s[1])?s[1][1]:s[1])+" "+(Array.isArray(s[0])?s[0][1]:s[0]))}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a>${mid&&!mu.err?"":`<p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`}`;break}
  case "pw":q=T("Montre ce mot à celui qui donne les indices :","Show this word to the clue-giver:");a=`${PW[i][0]} / ${PW[i][1]}`;break;
@@ -3042,11 +3058,18 @@ rmEl.addEventListener("click",e=>{
  if(b.dataset.f!==undefined){if(PLAY&&!S.fs.includes(+b.dataset.f)){b.dataset.arm?cmd("fr",{j:+b.dataset.f}):(b.dataset.arm=1,b.querySelector("span").innerHTML=T("Touche encore pour dévoiler à la TV","Tap again to reveal on TV"));return}return cmd("fr",{j:+b.dataset.f})}
  if(b.dataset.s!==undefined)return cmd("sc",{t:+b.dataset.s,d:+b.dataset.d});
  if(b.dataset.pot!==undefined)return cmd("pot",{t:+b.dataset.pot});
+ if(b.dataset.ft!==undefined)return cmd("ft",{t:+b.dataset.ft});
  if(b.dataset.td)return cmd("td",{d:+b.dataset.td});
  if(b.dataset.fx)return cmd("fx",{s:b.dataset.fx});
  if(b.dataset.mu)return cmd("mu",{v:b.dataset.mu});
  if(b.dataset.k)cmd(b.dataset.k)
 });
+function feudHostTurn(){const k=fTurn();const b=t=>`<button data-ft="${t}" class="${t?"tb":"ta"}" style="${S.ft===t?"outline:3px solid var(--ma);outline-offset:2px":"opacity:.75"}">${S.ft===t?"🎯 ":""}${esc(TN(S.teams[t]))}</button>`;
+ let st;if(k<0)st=T("Qui a gagné le face-à-face ? Choisis l'équipe qui joue :","Who won the face-off? Pick the team that plays:");
+ else if(S.st===1)st=`<b>⚡ ${T("Vol !","Steal!")}</b> ${esc(TN(S.teams[k]))} ${T("a une seule chance. Bonne réponse : cagnotte →","gets one guess. Right answer: pot →")} ${esc(TN(S.teams[k]))}. ${T("Sinon ✕ : cagnotte →","Otherwise ✕: pot →")} ${esc(TN(S.teams[S.ft]))}.`;
+ else if(S.st===2)st=`<b>✕ ${T("Vol raté","Steal failed")}</b> : ${T("donne la cagnotte à","give the pot to")} ${esc(TN(S.teams[S.ft]))}.`;
+ else st=`🎯 ${T("Au tour de","Turn:")} <b>${esc(TN(S.teams[k]))}</b> · ✕ ${fXs(k)}/3`;
+ return `<div class="sec" style="margin:8px 0;padding:8px"><div class="small" style="margin-bottom:6px">${st}</div><div class="row">${b(0)}${b(1)}</div></div>`}
 function checkGuess(){const el=document.getElementById("fguess");if(!el||!el.value.trim())return;if(!isF())return;const f=curF();const j=feudMatch(el.value,f);
  if(j<0){lastCheck=`<b style="color:#b3261e">✕ ${T("Pas au tableau","Not on the board")}</b><div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Donner la faute","Give the strike")}</button></div><span>${T("Faute de frappe ? Retape la réponse et revérifie.","Typo? Retype it and check again.")}</span>`}
  else if(S.fs.includes(j)){lastCheck=`<b>${T("Déjà dévoilée","Already revealed")} (#${j+1})</b>`}
