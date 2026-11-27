@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Retro Game Night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,9 @@
 :root{color-scheme:light;--cr:#f8e6c4;--cr2:#fdf2de;--or:#ef8a22;--ru:#c4441c;--te:#2e7a6c;--mu:#f3b331;--ma:#6e1d2b;--ink:#5b1f12;--gr:#4f9a4b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;min-height:100%;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body{background:var(--cr);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 14px;background:var(--te);color:var(--cr2);font-weight:800;box-shadow:0 4px 0 #0003}
@@ -2531,13 +2533,13 @@ let PRICE=[
  {r:2,e:"🍷",n:["Kim Crawford Sauvignon Blanc","Kim Crawford Sauvignon Blanc"],d:["Bouteille de 750 mL","750 mL bottle"],s:"SAQ",ref:25,p:21.95},
  {r:2,e:"🥤",n:["Gourde Stanley Quencher","Stanley Quencher tumbler"],d:["40 oz (1,18 L)","40 oz (1.18 L)"],s:"Canadian Tire",ref:45,p:59.99},
  {r:2,e:"🌮",n:["Trousse à tacos Old El Paso","Old El Paso taco dinner kit"],d:["Boîte pour 12 tacos","12-taco box"],s:"Walmart",ref:6,p:4.97},
- {r:3,e:"🥤",n:["Une bouteille de Coca-Cola","A bottle of Coca-Cola"],d:["Format individuel","Single bottle"],s:"Dépanneur",old:0.05,p:2.99},
- {r:3,e:"🍞",n:["Un pain blanc tranché","A loaf of sliced white bread"],d:["Pain de format régulier","Regular loaf"],s:"Épicerie",old:0.08,p:3.99},
+ {r:3,e:"🥤",n:["Une bouteille de Coca-Cola","A bottle of Coca-Cola"],d:["Format individuel","Single bottle"],s:["Dépanneur","Convenience store"],old:0.05,p:2.99},
+ {r:3,e:"🍞",n:["Un pain blanc tranché","A loaf of sliced white bread"],d:["Pain de format régulier","Regular loaf"],s:["Épicerie","Grocery store"],old:0.08,p:3.99},
  {r:3,e:"🎬",n:["Un billet de cinéma adulte","An adult movie ticket"],d:["Séance du soir","Evening show"],s:"Cineplex",old:0.25,p:15.99},
- {r:3,e:"✉️",n:["Un timbre pour une lettre au Canada","A stamp for a letter in Canada"],d:["Courrier régulier","Regular mail"],s:"Postes Canada",old:0.03,p:1.24},
- {r:3,e:"⛽",n:["Un litre d'essence ordinaire","A litre of regular gas"],d:["Prix moyen au Québec","Quebec average"],s:"Régie de l'énergie",old:0.06,p:1.55},
+ {r:3,e:"✉️",n:["Un timbre pour une lettre au Canada","A stamp for a letter in Canada"],d:["Courrier régulier","Regular mail"],s:["Postes Canada","Canada Post"],old:0.03,p:1.24},
+ {r:3,e:"⛽",n:["Un litre d'essence ordinaire","A litre of regular gas"],d:["Prix moyen au Québec","Quebec average"],s:["Régie de l'énergie","Quebec Energy Board"],old:0.06,p:1.55},
  {r:3,e:"🚗",n:["Une voiture Ford neuve","A new Ford car"],d:["Ford V8 (1935) contre Mustang (2026)","Ford V8 (1935) vs Mustang (2026)"],s:"Ford",old:650,p:45000},
- {r:3,e:"🏠",n:["Une maison moyenne au Canada","An average Canadian home"],d:["Prix de vente moyen","Average sale price"],s:"ACI (CREA)",old:5000,p:690000}
+ {r:3,e:"🏠",n:["Une maison moyenne au Canada","An average Canadian home"],d:["Prix de vente moyen","Average sale price"],s:["ACI","CREA"],old:5000,p:690000}
 ];
 const ROUNDS={1:["Manche 1 · Le prix exact","Round 1 · Exact price"],2:["Manche 2 · Plus ou moins ?","Round 2 · Higher or Lower?"],3:["Manche 3 · Avant / Maintenant (1935 → 2026)","Round 3 · Then vs Now (1935 → 2026)"]};
 
@@ -2581,7 +2583,7 @@ let PW=[["Disco","Disco"],["Walkman","Walkman"],["Cassette","Cassette tape"],["P
 let TRIVIA=[
  {q:["En quelle année l'humain a-t-il marché sur la Lune pour la première fois ?","What year did humans first walk on the Moon?"],o:["1965","1969","1972","1975"],c:1},
  {q:["Quel groupe chante « Hotel California » ?","Which band sings \"Hotel California\"?"],o:["Eagles","Fleetwood Mac","The Doors","Chicago"],c:0},
- {q:["Dans quelle ville a eu lieu l'Expo 67 ?","Which city hosted Expo 67?"],o:["Toronto","Québec","Montréal","Vancouver"],c:2},
+ {q:["Dans quelle ville a eu lieu l'Expo 67 ?","Which city hosted Expo 67?"],o:["Toronto","Québec","Montréal","Vancouver"],oe:["Toronto","Quebec City","Montreal","Vancouver"],c:2},
  {q:["En quelle année Montréal a-t-elle accueilli les Jeux olympiques d'été ?","What year did Montreal host the Summer Olympics?"],o:["1968","1972","1976","1980"],c:2},
  {q:["Qui joue Tony Manero dans « Saturday Night Fever » (1977) ?","Who plays Tony Manero in \"Saturday Night Fever\" (1977)?"],o:["Al Pacino","John Travolta","Richard Gere","Sylvester Stallone"],c:1},
  {q:["Quel format vidéo a perdu la guerre contre le VHS ?","Which video format lost the war to VHS?"],o:["Betamax","LaserDisc","DVD","MiniDisc"],c:0},
@@ -2632,10 +2634,10 @@ let DATA={demo:DEMO,price:PRICE,feud:FEUD,taste:TASTE,tune:TUNE,pw:PW,trivia:TRI
 /* ---- MODE TEST : faux contenu, même fonctionnement, zéro spoil ---- */
 const REAL={PRICE,FEUD,TASTE,TUNE,PW,TRIVIA,MINUTE,FINALE};
 const FAKE={
- PRICE:[{r:1,e:"🍌",n:["(Test) Une banane","(Test) A banana"],d:["À l'unité","Each"],s:"Épicerie",p:0.35},{r:2,e:"🥛",n:["(Test) Un litre de lait","(Test) A litre of milk"],d:["Carton de 1 L","1 L carton"],s:"Épicerie",ref:2,p:2.79},{r:3,e:"🍬",n:["(Test) Un paquet de gomme","(Test) A pack of gum"],d:["Format régulier","Regular pack"],s:"Dépanneur",old:0.01,p:1.99}],
+ PRICE:[{r:1,e:"🍌",n:["(Test) Une banane","(Test) A banana"],d:["À l'unité","Each"],s:["Épicerie","Grocery store"],p:0.35},{r:2,e:"🥛",n:["(Test) Un litre de lait","(Test) A litre of milk"],d:["Carton de 1 L","1 L carton"],s:["Épicerie","Grocery store"],ref:2,p:2.79},{r:3,e:"🍬",n:["(Test) Un paquet de gomme","(Test) A pack of gum"],d:["Format régulier","Regular pack"],s:["Dépanneur","Convenience store"],old:0.01,p:1.99}],
  FEUD:DEMO,
  TASTE:[{n:["(Test) Dégustation de craquelins","(Test) Cracker tasting"],d:["Goûtez 2 craquelins (A et B) et dites lequel est le plus salé.","Taste 2 crackers (A and B) and say which is saltier."],c:[["Sel","Salt"],["Croquant","Crunch"]],p:["+10 pour la bonne réponse","+10 for the right answer"],h:["N'importe quels 2 craquelins font l'affaire.","Any 2 crackers will do."]}],
- TUNE:[["Bonne fête (Joyeux anniversaire)","Traditionnel",1893],["Frère Jacques","Traditionnel",1780]],
+ TUNE:[[["Bonne fête (Joyeux anniversaire)","Happy Birthday"],["Traditionnel","Traditional"],1893],["Frère Jacques",["Traditionnel","Traditional"],1780]],
  PW:[["Chat","Cat"],["Soleil","Sun"],["Bateau","Boat"]],
  TRIVIA:[{q:["(Test) Combien font 2 + 2 ?","(Test) What is 2 + 2?"],o:["3","4","5","22"],c:1},{q:["(Test) De quelle couleur est le ciel par beau temps ?","(Test) What colour is the sky on a sunny day?"],o:["Vert","Bleu","Rouge","Mauve"],oe:["Green","Blue","Red","Purple"],c:1}],
  MINUTE:[{n:["(Test) Les 3 gobelets","(Test) Three cups"],m:["3 gobelets","3 cups"],r:[["Empilez 3 gobelets en pyramide.","Stack 3 cups in a pyramid."],["Défaites-la.","Take it down."]]}],
@@ -2652,6 +2654,7 @@ try{const s=JSON.parse(localStorage.getItem("rgn-state")||"null");if(s&&s.teams)
 setData(S.test);
 const L=x=>Array.isArray(x)?x[S.lang==="en"?1:0]:x;
 const T=(fr,en)=>S.lang==="en"?en:fr;
+const TN=t=>S.lang==="en"&&/^Équipe /.test(t.n)?"Team "+t.n.slice(7):t.n;
 const game=id=>GAMES.find(g=>g.id===id);
 const idx=()=>S.i[S.g]||0;
 const money=v=>v>=1000?v.toLocaleString(S.lang==="en"?"en-CA":"fr-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}):v.toLocaleString(S.lang==="en"?"en-CA":"fr-CA",{style:"currency",currency:"CAD"});
@@ -2791,7 +2794,7 @@ function renderTv(){
  lastXf=S.xf;
  tick();
 }
-const teamHtml=k=>{const t=S.teams[k];return `<div class="team ${k?"b":""}"><span class="tn" contenteditable="true" spellcheck="false" data-t="${k}">${esc(t.n)}</span><span class="ts">${t.s}</span><span class="qk"><button data-s="${k}" data-d="10">+10</button><button data-s="${k}" data-d="20">+20</button><button data-s="${k}" data-d="-10">−10</button></span></div>`};
+const teamHtml=k=>{const t=S.teams[k];return `<div class="team ${k?"b":""}"><span class="tn" contenteditable="true" spellcheck="false" data-t="${k}">${esc(TN(t))}</span><span class="ts">${t.s}</span><span class="qk"><button data-s="${k}" data-d="10">+10</button><button data-s="${k}" data-d="20">+20</button><button data-s="${k}" data-d="-10">−10</button></span></div>`};
 function tvStage(){
  const i=idx(),r=S.rev,A=(txt)=>`<div class="ans ${r?"show":"hid"}">${r?txt:"&nbsp;"}</div>`;
  switch(S.g){
@@ -2799,10 +2802,10 @@ function tvStage(){
   if(p.r===1){q=T("Quel est le prix ? Le plus proche sans dépasser gagne !","What's the price? Closest without going over wins!");ans=money(p.p)}
   if(p.r===2){q=T(`Plus ou moins que <span class="tag">${money(p.ref)}</span> ?`,`Higher or lower than <span class="tag">${money(p.ref)}</span>?`);ans=`${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} · ${money(p.p)}`}
   if(p.r===3){q=T("Combien ça coûtait en 1935 ? Et en 2026 ?","What did it cost in 1935? And in 2026?");ans=`1935 : ${money(p.old)}<br><span style="font-size:.7em">2026 : ${money(p.p)}</span>`}
-  return `<div class="big">${p.e}</div><p class="q">${L(p.n)}</p><div class="meta">${L(p.d)} · ${esc(p.s)}</div><p class="q" style="font-size:clamp(18px,2.2vw,44px);color:var(--te)">${q}</p>${A(ans)}<div class="small" style="margin-top:1vh">${T("Prix approximatifs, nov. 2026","Approximate prices, Nov 2026")}</div>`}
+  return `<div class="big">${p.e}</div><p class="q">${L(p.n)}</p><div class="meta">${L(p.d)} · ${esc(L(p.s))}</div><p class="q" style="font-size:clamp(18px,2.2vw,44px);color:var(--te)">${q}</p>${A(ans)}<div class="small" style="margin-top:1vh">${T("Prix approximatifs, nov. 2026","Approximate prices, Nov 2026")}</div>`}
  case "demo":case "feud":{const f=curF();return `<p class="q">${T("Nous avons sondé 100 personnes :","We surveyed 100 people:")} « ${L(f.q)} »</p><div class="xs">${"✕ ".repeat(S.x)}</div><div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
  case "taste":{const t=TASTE[i];return `<p class="q">${L(t.n)}</p><p class="rules" style="text-align:center">${L(t.d)}</p><div class="plates">${["A","B","C","D"].map(x=>`<div class="plate">${x}</div>`).join("")}</div><div class="crit">${t.c.map(c=>`<span class="pill">${L(c)}</span>`).join("")}</div><div class="meta">${L(t.p)}</div>${A(T("Dévoilez les étiquettes !","Reveal the labels!"))}`}
- case "tune":{const s=TUNE[i];return `<div class="vinyl"></div><p class="q" style="margin-top:2vh">${T("Chanson","Song")} #${i+1}</p>${A(`${esc(s[0])}<br><span style="font-size:.55em">${esc(s[1])} · ${s[2]}</span>`)}`}
+ case "tune":{const s=TUNE[i];return `<div class="vinyl"></div><p class="q" style="margin-top:2vh">${T("Chanson","Song")} #${i+1}</p>${A(`${esc(L(s[0]))}<br><span style="font-size:.55em">${esc(L(s[1]))} · ${s[2]}</span>`)}`}
  case "pw":return `<p class="meta">${T("Mot","Word")} #${i+1} / ${PW.length}</p><p class="q">${T("Un indice d'un seul mot à la fois !","One-word clues only!")}</p>${r?`<div class="pw ans show" style="background:none;box-shadow:none">${L(PW[i])}</div>`:A("")}`;
  case "trivia":{const q=TRIVIA[i],o=S.lang==="en"&&q.oe?q.oe:q.o;return `<p class="q">${L(q.q)}</p><div class="opts4">${o.map((x,k)=>`<div class="opt ${r?(k===q.c?"ok":"no"):""}"><b>${"ABCD"[k]}</b>${esc(x)}</div>`).join("")}</div>`}
  case "minute":{const m=MINUTE[i];return `<p class="q">${L(m.n)}</p><div class="meta">${T("Matériel","You need")} : ${L(m.m)}</div><ol class="rules">${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol><div class="meta">${T("60 secondes · +100 si réussi","60 seconds · +100 if done")}</div>`}
@@ -2883,7 +2886,7 @@ function renderRemote(){
  const ck=S.g+":"+idx();if(rmEl.dataset.ck!==ck){rmEl.dataset.ck=ck;lastCheck="";peek=-1}
  document.getElementById("rcard").innerHTML=g?hostCard(g):`<h3>${T("Programme","Run of show")}</h3>${SCHED.map(s=>`<div><b>${s[0]}</b> ${L(s[1])}</div>`).join("")}`;
  {const n=document.getElementById("fguess");if(n&&fv){n.value=fv}if(n&&ff)n.focus()}
- document.getElementById("rscore").innerHTML=`<h3>${T("Pointage","Scores")}</h3>${S.teams.map((t,k)=>`<div class="scr"><div><b>${esc(t.n)}</b></div><div class="sv">${t.s}</div></div><div class="row">${[10,20,50,100,-10].map(d=>`<button class="${k?"tb":"ta"}" data-s="${k}" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>`).join("")}`;
+ document.getElementById("rscore").innerHTML=`<h3>${T("Pointage","Scores")}</h3>${S.teams.map((t,k)=>`<div class="scr"><div><b>${esc(TN(t))}</b></div><div class="sv">${t.s}</div></div><div class="row">${[10,20,50,100,-10].map(d=>`<button class="${k?"tb":"ta"}" data-s="${k}" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>`).join("")}`;
  [0,1].forEach(k=>{const el=document.getElementById("tn"+k);if(el&&document.activeElement!==el)el.value=S.teams[k].n});
  document.getElementById("rmus").innerHTML=g?`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(g.mus)}" target="_blank" rel="noopener">♪ ${T("Musique thème de ce jeu (YouTube)","Theme music for this game (YouTube)")}</a>`:"";
  statusR();tick();
@@ -2906,10 +2909,10 @@ function feudMatch(input,f){
 function hostCard(g){
  const i=idx(),n=DATA[S.g].length;let q="",a="",extra="";
  switch(S.g){
- case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${esc(p.s)}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
- case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${T("Réponse dite par l'équipe…","Answer given by the team…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(S.teams[0].n)}</button><button class="tb" data-pot="1">→ ${esc(S.teams[1].n)}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
- case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation","Prep")} :</b> ${L(t.h)}</p>`;break}
- case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${esc(s[0])} · ${esc(s[1])} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s[1]+" "+s[0])}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
+ case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${esc(L(p.s))}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
+ case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${T("Réponse dite par l'équipe…","Answer given by the team…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(TN(S.teams[0]))}</button><button class="tb" data-pot="1">→ ${esc(TN(S.teams[1]))}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
+ case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation :","Prep:")}</b> ${L(t.h)}</p>`;break}
+ case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${esc(L(s[0]))} · ${esc(L(s[1]))} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(L(s[1])+" "+L(s[0]))}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
  case "pw":q=T("Montre ce mot à celui qui donne les indices :","Show this word to the clue-giver:");a=`${PW[i][0]} / ${PW[i][1]}`;break;
  case "trivia":{const t=TRIVIA[i],o=S.lang==="en"&&t.oe?t.oe:t.o;q=L(t.q);a=`${"ABCD"[t.c]}. ${esc(o[t.c])}`;break}
  case "minute":{const m=MINUTE[i];q=L(m.n);a=T("Matériel : ","You need: ")+L(m.m);extra=`<ol>${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol>`;break}
@@ -2960,6 +2963,7 @@ if(hm){start("remote");startPeerRemote(hm[1].toUpperCase())}
 if(h==="remote")start("remote");
 if(h==="tv")start("tv");
 document.addEventListener("pointerdown",()=>{if(MODE==="tv")ac()});
+document.addEventListener("gesturestart",e=>e.preventDefault());
 let mT=0;document.addEventListener("mousemove",()=>{if(MODE!=="tv")return;document.body.classList.add("mouse");clearTimeout(mT);mT=setTimeout(()=>document.body.classList.remove("mouse"),3500)});
 }
 </script>
