@@ -2726,7 +2726,10 @@ const play=s=>{if(MODE==="tv"&&FX[s])FX[s]()};
 /* ---------------- SYNC (Claude room, or PeerJS outside Claude, + BroadcastChannel) ---------------- */
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 const HOSTED="https://alexandreetardif.github.io/retro-game-night/";
-let room=null,bc=null,connected=false,lastState=0,offset=0;
+let room=null,bc=null,connected=false,lastState=0,offset=0,hostSeen=Date.now();
+const HOST_TIMEOUT=15000;
+setInterval(()=>{if(MODE==="tv"&&S.host&&Date.now()-hostSeen>HOST_TIMEOUT){S.host=null;save();renderTv();broadcast()}
+ if(MODE==="remote"&&lastState&&Date.now()-lastState<12000)cmd("ping")},4000);
 let peer=null,CODE="",pOk=false;const conns=new Set();
 const genCode=()=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";for(let k=0;k<4;k++)c+=a[Math.floor(Math.random()*a.length)];return c};
 const PID=c=>"retro-game-night-"+c;
@@ -2758,7 +2761,7 @@ try{bc=new BroadcastChannel("rgn")}catch(e){}
 const seen=new Set();
 function send(topic,data){const d=Object.assign({},data,{_id:Math.random().toString(36).slice(2)});seen.add(d._id);try{bc&&bc.postMessage({topic,data:d})}catch(e){}if(room)room.emit(topic,d).catch(()=>{});peerSend(topic,d)}
 function recv(topic,d){if(!d||typeof d!=="object"||seen.has(d._id))return;seen.add(d._id);if(seen.size>500)seen.clear();
- if(topic==="cmd"&&MODE==="tv"){if(typeof d.who==="string"){if(!S.host)S.host=d.who.slice(0,20);else if(S.host!==d.who){broadcast();return}}apply(d)}
+ if(topic==="cmd"&&MODE==="tv"){if(typeof d.who==="string"){if(!S.host){S.host=d.who.slice(0,20);hostSeen=Date.now();if(d.a==="ping")d={a:"hello"}}else if(S.host!==d.who){if(d.a!=="ping")broadcast();return}hostSeen=Date.now();if(d.a==="ping")return}apply(d)}
  if(topic==="state"&&MODE==="remote"&&d.S&&d.S.teams){S=d.S;setData(S.test);offset=Date.now()-d.at;lastState=Date.now();renderRemote()}}
 if(bc)bc.onmessage=e=>e.data&&recv(e.data.topic,e.data.data);
 if(window.claude&&claude.use){claude.use("room").then(r=>{if(!r)return;room=r;
@@ -2822,7 +2825,7 @@ function renderTv(){
  const g=S.g?game(S.g):null;
  let top="",stage="";
  if(!g){
-  stage=`<div class="home"><div class="hero"><div class="live">${T("- En direct de chez-nous -","- Live from our place -")}</div>${MARQ()}<div class="kw">${T("Jeux télévisés | Défis | Dégustations","Game shows | Challenges | Tastings")}</div><div class="qrbox">${S.host?`<div class="qrok">✓</div>`:qrSvg()}<div><b>${S.host?T("Animateur connecté","Host connected"):T("Animateur : scanne ce code avec ton cellulaire","Host: scan this code with your phone")}</b><div class="small">${S.host?T("Un seul cellulaire peut animer. Pour changer d'appareil : touche U, ou bouge la souris et clique « Libérer l'animateur » en haut.","Only one phone can host. To switch phones: press U, or move the mouse and click “Release host” at the top."):(IN_CLAUDE?T("Ouvre le lien (connecté à ton compte Claude), puis touche « Télécommande ».","Open the link (signed in to your Claude account), then tap “Remote”."):T("Ouvre le lien : la télécommande se connecte toute seule. Aucun compte requis.","Open the link: the remote connects by itself. No account needed."))+" "+T("Le premier cellulaire connecté devient l'animateur.","The first phone to connect becomes the host.")}<div class="qrurl">${IN_CLAUDE?"claude.ai/artifact/NJGppscS8Hb4ZCiRrWSjWv":`${T("Code","Code")} : <b style="font-size:1.6em;letter-spacing:.1em">${esc(CODE||"…")}</b>${pOk?"":" · "+T("connexion…","connecting…")}`}</div></div></div></div></div>
+  stage=`<div class="home"><div class="hero"><div class="live">${T("- En direct de chez-nous -","- Live from our place -")}</div>${MARQ()}<div class="kw">${T("Jeux télévisés | Défis | Dégustations","Game shows | Challenges | Tastings")}</div><div class="qrbox">${qrSvg()}<div><b>${S.host?T("Animateur connecté","Host connected"):T("Animateur : scanne ce code avec ton cellulaire","Host: scan this code with your phone")}</b><div class="small">${S.host?T("Un seul cellulaire peut animer. Pour changer d'appareil : touche U, ou bouge la souris et clique « Libérer l'animateur » en haut.","Only one phone can host. To switch phones: press U, or move the mouse and click “Release host” at the top."):(IN_CLAUDE?T("Ouvre le lien (connecté à ton compte Claude), puis touche « Télécommande ».","Open the link (signed in to your Claude account), then tap “Remote”."):T("Ouvre le lien : la télécommande se connecte toute seule. Aucun compte requis.","Open the link: the remote connects by itself. No account needed."))+" "+T("Le premier cellulaire connecté devient l'animateur.","The first phone to connect becomes the host.")}<div class="qrurl">${IN_CLAUDE?"claude.ai/artifact/NJGppscS8Hb4ZCiRrWSjWv":`${T("Code","Code")} : <b style="font-size:1.6em;letter-spacing:.1em">${esc(CODE||"…")}</b>${pOk?"":" · "+T("connexion…","connecting…")}`}</div></div></div></div></div>
   <div><div class="gtiles">${GAMES.map(x=>`<button class="tile" style="--c:${x.c}" data-g="${x.id}"><span class="tm">${TIMES[x.id]}</span><span class="nm">${L(x.n)}<br><span class="small">${DATA[x.id].length} ${T("éléments","items")}</span></span></button>`).join("")}</div>
   <button data-k="test" style="width:100%;margin-top:1.2vh;background:${S.test?"#b3261e":"var(--ink)"}">${S.test?T("Quitter le mode test (retour au vrai jeu, points à zéro)","Exit test mode (back to the real game, scores reset)"):T("Mode test : essayer les 8 jeux avec du faux contenu","Test mode: try all 8 games with fake content")}</button><div class="sched">${SCHED.map(s=>`<div><b>${s[0]}</b><span>${L(s[1])}</span></div>`).join("")}</div></div></div>`;
  }else{
@@ -2930,7 +2933,7 @@ function statusR(){const el=document.getElementById("rst");if(!el)return;const o
 let claimT=0;
 function renderRemote(){
  if(MODE!=="remote")return;
- if(S.host&&S.host!==ME&&lastState){rmEl.dataset.lang="";rmEl.innerHTML=`<div class="sec" style="text-align:center;margin-top:30px"><h1 class="h" style="color:var(--ru);font-size:30px">${T("Animateur déjà connecté","Host already connected")}</h1><p>${T("Un autre cellulaire anime déjà la soirée. Pour prendre sa place, sur l'écran TV : touche U, ou bouge la souris et clique « Libérer l'animateur » en haut. Cette page prendra le relais toute seule.","Another phone is already hosting. To take over, on the TV press U, or move the mouse and click “Release host” at the top. This page will take over by itself.")}</p></div>`;return}
+ if(S.host&&S.host!==ME&&lastState){rmEl.dataset.lang="";rmEl.innerHTML=`<div class="sec" style="text-align:center;margin-top:30px"><h1 class="h" style="color:var(--ru);font-size:30px">${T("Animateur déjà connecté","Host already connected")}</h1><p>${T("Un autre cellulaire anime déjà la soirée. S'il a fermé la page ou perdu le réseau, sa place se libère toute seule après 15 secondes et ce cellulaire prendra le relais. Sinon, sur l'écran TV : touche U, ou bouge la souris et clique « Libérer l'animateur ».","Another phone is already hosting. If it closed the page or lost its connection, its spot frees up after 15 seconds and this phone takes over. Otherwise, on the TV press U, or move the mouse and click “Release host”.")}</p></div>`;return}
  if(lastState&&!S.host&&Date.now()-claimT>2000){claimT=Date.now();cmd("hello")}
  if(!document.getElementById("rcard")||rmEl.dataset.lang!==S.lang){remoteShell();rmEl.dataset.lang=S.lang}
  {const rt=document.getElementById("rtest");if(rt)rt.innerHTML=S.test?T("Quitter le mode test","Exit test mode"):T("Mode test (faux contenu, 8 jeux)","Test mode (fake content, 8 games)");const h1=rmEl.querySelector(".rhead .h");if(h1)h1.innerHTML=S.test?T("Télécommande · TEST","Remote · TEST"):T("Télécommande","Remote")}
