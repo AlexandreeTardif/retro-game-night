@@ -2866,7 +2866,8 @@ function apply(c){
  case "ft":S.ft=(c.t===0||c.t===1)?c.t:-1;if(S.ft>=0)S.pt=S.ft;S.xs=[0,0];S.st=0;S.x=0;play("ding");break;
  case "pot":{if(c.t===undefined||c.t===null)c.t=S.st===1?1-S.ft:(S.ft>=0?S.ft:(S.pt||0));const t=S.teams[c.t];if(t){const v=feudPot();t.s+=v;play("bravo");bump(c.t);popPts(c.t,v);confetti(110);if(S.alt!==0)autoNext()}break}
  case "aw":{const k=(c.t===0||c.t===1)?c.t:(S.pt===1?1:0);const t=S.teams[k];const v=+c.d||0;if(v){t.s+=v;play(v>=50?"bravo":"good");bump(k);popPts(k,v);confetti(v>=50?90:45)}else{play("rate");shake()}
-  if(c.sw&&S.alt!==0){if(!v&&canRb()&&!S.rb){S.rb=1;S.pt=1-k}else autoNext()}break}
+  if(c.nx&&v&&S.g==="pw"){clearTimeout(anT);S.an=0;const n=PW.length;if(idx()<n-1){S.i.pw=idx()+1;resetItem()}}
+ if(c.sw&&S.alt!==0){if(!v&&canRb()&&!S.rb){S.rb=1;S.pt=1-k}else autoNext()}break}
  case "pt":S.pt=c.t===1?1:0;if(!S.rb)S.q0=S.pt;break;
  case "alt":S.alt=S.alt===0?1:0;break;
  case "end":S.end=S.end?0:1;if(S.end){play("drum");setTimeout(()=>{play("bravo");confetti(160)},1500)}break;
@@ -3041,7 +3042,7 @@ function renderRemote(){{const v=document.getElementById("rtmv");if(v){v.innerHT
  document.getElementById("rgames").innerHTML=`<button data-k="home" class="${S.g?"":"on"}" style="--c:var(--ink)">${T("Accueil","Home")}</button>`+GAMES.map(g=>`<button data-g="${g.id}" class="${S.g===g.id?"on":""}" style="--c:${g.c}">${L(g.n)}</button>`).join("");
  const g=S.g?game(S.g):null;
  const fgo=document.getElementById("fguess"),fv=fgo?fgo.value:"",ff=fgo&&document.activeElement===fgo;
- const ck=S.g+":"+idx();if(rmEl.dataset.ck!==ck){rmEl.dataset.ck=ck;lastCheck="";peek=-1}
+ const ck=S.g+":"+idx();if(rmEl.dataset.ck!==ck){rmEl.dataset.ck=ck;lastCheck="";if(!(S.g==="pw"&&String(peek).startsWith("pw")))peek=-1}
  document.getElementById("rcard").innerHTML=g?hostCard(g):`<p class="small" style="margin:0">${T("Choisis un jeu dans la liste pour commencer.","Pick a game from the list to start.")}</p>`;
  {const n=document.getElementById("fguess");if(n&&fv){n.value=fv}if(n&&ff)n.focus()}
  document.getElementById("rscore").innerHTML=`<h3>${T("Pointage","Scores")}</h3>${S.teams.map((t,k)=>`<div class="scr"><div><b>${esc(TN(t))}</b></div><div class="sv">${t.s}</div></div>${SCO?`<div class="row">${[10,20,50,100,-10,-20].map(d=>`<button class="${k?"tb":"ta"}" data-s="${k}" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>`:""}`).join("")}<button id="scofix" style="width:100%;margin-top:8px;background:transparent;color:var(--ink);border:1px dashed #0004;min-height:34px;font-size:13px">🛠 ${SCO?T("Fermer la correction des points","Close score correction"):T("Corriger les points (en cas d'erreur)","Fix scores (if there's a mistake)")}</button>`;
@@ -3095,7 +3096,7 @@ function awardHtml(){const k=S.pt===1?1:0,n=esc(TN(S.teams[k])),o=esc(TN(S.teams
  case "demo":case "feud":{const pot=feudPot();if(!(S.ft>=0))h="";else if(S.st===1)h=`<div class="row"><button class="awok" data-pot="">⚡ ${T("Vol réussi","Steal OK")} → ${esc(TN(S.teams[1-S.ft]))} <b>+${pot}</b></button><button class="awno" data-k="x">✕ ${T("Vol raté","Steal failed")}</button></div>`;
   else h=`<button class="awok" data-pot="" style="width:100%">🏆 ${T("Donner la cagnotte à","Give the pot to")} ${esc(TN(S.teams[S.ft]))} <b>+${pot}</b></button>`;break}
  case "tune":h=`<div class="row">${ok(10,T("Titre ou artiste","Title or artist"))}${ok(20,T("Les deux","Both"))}</div><div class="row" style="margin-top:6px">${no}</div>${alt}`;break;
- case "pw":h=`<button class="awok" data-aw="10" data-sw="0" style="width:100%">✓ ${T("Mot deviné","Word guessed")} <b>+10</b></button><div class="row" style="margin-top:6px"><button class="awno" data-pt="${1-k}">⏭ ${T("Fin du tour","End of turn")} → ${o}</button></div>`;break;
+ case "pw":h=`<button class="awok" data-aw="10" data-sw="0" data-nx="1" style="width:100%">✓ ${T("Mot deviné","Word guessed")} <b>+10</b></button><div class="row" style="margin-top:6px"><button class="awno" data-pt="${1-k}">⏭ ${T("Fin du tour","End of turn")} → ${o}</button></div>`;break;
  case "trivia":h=`<div class="row">${ok(20,T("Bonne réponse","Correct"))}${no}</div>${alt}`;break;
  case "minute":h=`<div class="row">${ok(100,T("Défi réussi","Challenge done"))}${no}</div>${alt}`;break;
  case "finale":h=`<div class="row">${ok(100,T("Épreuve réussie","Challenge won"))}${no}</div>${alt}`;break;
@@ -3117,7 +3118,7 @@ function hostCard(g){
  case "minute":{const m=MINUTE[i];q=L(m.n);a=T("Matériel : ","You need: ")+L(m.m);extra=`<ol>${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol>`;break}
  case "finale":{const f=FINALE[i];q=L(f.n);a=L(f.a);extra=`<p>${L(f.d)}</p>`;break}
  }
- if(PLAY&&a&&!isF()){const shown=peek===S.g+i;a=shown?a:`<button id="peek" style="width:100%;background:var(--ma);color:var(--mu)">🙈 ${S.g==="pw"?T("Touche pour voir le mot (montre-le au donneur d'indices)","Tap to see the word (show the clue-giver)"):T("Réponse cachée · touche pour la voir","Hidden answer · tap to see")}</button>`;if(S.g==="tune")extra=extra.replace(/<a class="yt"[^>]*>.*?<\/a>/,shown?"$&":`<p class="small">${T("Le lien YouTube est caché aussi (il montre le titre).","The YouTube link is hidden too (it shows the title).")}</p>`)}
+ if(PLAY&&a&&!isF()){const shown=peek===S.g+i||(S.g==="pw"&&String(peek).startsWith("pw"));a=shown?a:`<button id="peek" style="width:100%;background:var(--ma);color:var(--mu)">🙈 ${S.g==="pw"?T("Touche pour voir le mot (montre-le au donneur d'indices)","Tap to see the word (show the clue-giver)"):T("Réponse cachée · touche pour la voir","Hidden answer · tap to see")}</button>`;if(S.g==="tune")extra=extra.replace(/<a class="yt"[^>]*>.*?<\/a>/,shown?"$&":`<p class="small">${T("Le lien YouTube est caché aussi (il montre le titre).","The YouTube link is hidden too (it shows the title).")}</p>`)}
  return `<h3>${L(g.n)} · ${i+1} / ${n}</h3>${isF()||bothPlay()?"":ptPick()}<div class="hostq">${q}</div>${a?`<div class="hostans">${a}</div>`:""}${extra}${awardHtml()}
  <div class="row" style="margin-top:10px"><button data-k="prev">◀</button><button class="revb" data-k="rev">${S.rev?T("Cacher","Hide"):T("Révéler","Reveal")}</button><button data-k="next">▶</button></div>
  <p class="small">${L(g.pts)}</p>`;
@@ -3133,7 +3134,7 @@ rmEl.addEventListener("click",e=>{
  if(b.dataset.g){lastCheck="";return cmd("game",{g:b.dataset.g})}
  if(b.dataset.f!==undefined){if(PLAY&&!S.fs.includes(+b.dataset.f)){b.dataset.arm?cmd("fr",{j:+b.dataset.f}):(b.dataset.arm=1,b.querySelector("span").innerHTML=T("Touche encore pour dévoiler à la TV","Tap again to reveal on TV"));return}return cmd("fr",{j:+b.dataset.f})}
  if(b.dataset.s!==undefined)return cmd("sc",{t:+b.dataset.s,d:+b.dataset.d});
- if(b.dataset.aw!==undefined){const x={d:+b.dataset.aw,sw:b.dataset.sw==="1"};if(b.dataset.t!==undefined)x.t=+b.dataset.t;return cmd("aw",x)}
+ if(b.dataset.aw!==undefined){const x={d:+b.dataset.aw,sw:b.dataset.sw==="1"};if(b.dataset.t!==undefined)x.t=+b.dataset.t;if(b.dataset.nx)x.nx=1;return cmd("aw",x)}
  if(b.dataset.pt!==undefined)return cmd("pt",{t:+b.dataset.pt});
  if(b.dataset.pot!==undefined)return cmd("pot",b.dataset.pot===""?{}:{t:+b.dataset.pot});
  if(b.dataset.ft!==undefined)return cmd("ft",{t:+b.dataset.ft});
