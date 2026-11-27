@@ -2725,8 +2725,8 @@ const SND={
  buzz:{u:"5/55/Buzzer.wav",a:0,d:1.6,v:.7},
  coin:{u:"7/70/Cash_register.ogg",a:0,d:2.2,v:.6},
  drum:{u:"c/c4/Drum_Roll_Intro.ogg",a:0,d:4,v:.9},
- applause:{u:"1/1b/Clapping_hurray_%28cropped%29.oga",a:0,d:9.8,v:.55},
- fanfare:{u:"f/f5/Gregodactyl_and_Momosaurus_Rex_-_76_-_Headphone_Tada.ogg",a:0,d:3.6,v:.8},
+ applause:{u:"0/09/Applause_ii.ogg",a:1.4,d:3.6,v:1},
+ fanfare:{u:"4/45/Win_sound_effect.wav",a:0,d:1.6,v:.8},
  sad:{u:"3/35/Sad_Trombone-Joe_Lamb-665429450.ogg",a:0,d:4.2,v:.8}
 };
 function sndLoad(){if(MODE!=="tv"||sndLoad.done)return;sndLoad.done=1;for(const k in SND){const o=SND[k],el=new Audio();el.preload="auto";el.addEventListener("canplaythrough",()=>o.ok=1,{once:true});el.addEventListener("error",()=>o.ok=0);el.src=SND_B+o.u;el.load();o.el=el}}
