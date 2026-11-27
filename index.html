@@ -2947,6 +2947,10 @@ function tick(){
   el.textContent=fmt(left);el.className="clock"+(tm.end?" run":"")+(tm.end&&sec<=5?" low":"");}
  if(MODE==="remote"){const el=document.getElementById("rclk");if(el){const tm=S.tm;el.textContent=fmt(tm.end?tm.end-(Date.now()-offset):tm.left)}}
 }
+{const SEEN=new Set();const _rt=renderTv;renderTv=function(){_rt.apply(this,arguments);if(MODE!=="tv")return;const base=S.g+":"+idx()+":";
+ document.querySelectorAll("#tv .ans.show, #tv .slot.on").forEach((el,k)=>{const key=base+(el.classList.contains("slot")?"s"+(el.dataset.f||k):"a");if(SEEN.has(key))el.style.animation="none";else SEEN.add(key)});
+ if(!document.querySelector("#tv .ans.show"))SEEN.delete(base+"a");
+ if(SEEN.size>2000)SEEN.clear()}}
 setInterval(tick,200);
 setInterval(()=>{if(MODE==="tv")broadcast();if(MODE==="remote")statusR()},3000);
 
