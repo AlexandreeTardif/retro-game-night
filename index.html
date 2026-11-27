@@ -98,6 +98,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .fturn.steal{animation:turnp2 .8s ease-in-out infinite}@keyframes turnp2{50%{transform:scale(1.05)}}
 .fx3{display:inline-flex;gap:.2em;margin-left:.4em}.fx3 i{font-style:normal;font-family:Shrikhand;color:#ffffff40;background:#0003;border-radius:8px;padding:0 .25em}.fx3 i.on{color:#fff;background:#b3261e}
 @keyframes bump{40%{transform:scale(1.25)}}
+.clock.tmhid{visibility:hidden}
 .clock{font-family:Shrikhand;font-size:clamp(34px,min(4.4vw,7.83vh),270px);color:var(--ink);background:var(--mu);border-radius:28px;padding:0 .45em;box-shadow:0 6px 0 #0003;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
 .clock.run{background:var(--or)}
 .clock.low{background:var(--ru);color:var(--cr2);animation:bump 1s infinite}
@@ -2843,7 +2844,7 @@ function apply(c){
  const g=S.g?DATA[S.g]:null;const n=g?g.length:0;
  switch(c.a){
  case "home":S.g=null;break;
- case "game":if(DATA[c.g]){S.g=c.g;resetItem();FX.drum();setTimeout(()=>FX.applause(1.4,.3),900);intro(game(c.g))}break;
+ case "game":if(DATA[c.g]){S.g=c.g;resetItem();S.tmv=0;FX.drum();setTimeout(()=>FX.applause(1.4,.3),900);intro(game(c.g))}break;
  case "next":if(g&&idx()<n-1){S.i[S.g]=idx()+1;resetItem()}break;
  case "prev":if(g&&idx()>0){S.i[S.g]=idx()-1;resetItem()}break;
  case "goto":if(g){S.i[S.g]=Math.max(0,Math.min(n-1,c.n|0));resetItem()}break;
@@ -2855,7 +2856,8 @@ function apply(c){
  case "pot":{const t=S.teams[c.t];if(t){const v=feudPot();t.s+=v;play("bravo");bump(c.t);popPts(c.t,v);confetti(110)}break}
  case "sc":{const t=S.teams[c.t];if(t){const v=+c.d||0;t.s+=v;if(v>0){play("coin");setTimeout(()=>FX.applause(1.2,.3),120);if(v>=50)confetti(70)}else{play("sad")}bump(c.t);popPts(c.t,v)}break}
  case "tn":{const t=S.teams[c.t];if(t&&typeof c.v==="string")t.n=c.v.slice(0,28)||t.n;break}
- case "tt":if(S.tm.end){S.tm.left=Math.max(0,S.tm.end-Date.now());S.tm.end=0}else{if(S.tm.left<=0)S.tm.left=S.tm.d*1000;S.tm.end=Date.now()+S.tm.left}break;
+ case "tt":if(!S.tm.end)S.tmv=1;if(S.tm.end){S.tm.left=Math.max(0,S.tm.end-Date.now());S.tm.end=0}else{if(S.tm.left<=0)S.tm.left=S.tm.d*1000;S.tm.end=Date.now()+S.tm.left}break;
+ case "tmv":S.tmv=S.tmv?0:1;break;
  case "tr":S.tm.end=0;S.tm.left=S.tm.d*1000;break;
  case "td":{const d=Math.max(5,Math.min(600,c.d|0));S.tm={d,end:0,left:d*1000};break}
  case "lang":S.lang=S.lang==="fr"?"en":"fr";break;
@@ -2900,7 +2902,7 @@ function renderTv(){
  const tm=S.tm;
  tvEl.innerHTML=`<div class="waves w1">${WAVE}</div><div class="waves w2">${WAVE}</div>
  <div class="top">${top}</div><div class="stage">${stage}</div>
- <div class="bot">${teamHtml(0)}<div class="clock" id="clk">${fmt(tm.end?tm.end-Date.now():tm.left)}</div>${teamHtml(1)}</div>
+ <div class="bot">${teamHtml(0)}<div class="clock${S.tmv?"":" tmhid"}" id="clk">${fmt(tm.end?tm.end-Date.now():tm.left)}</div>${teamHtml(1)}</div>
  ${S.test?`<div style="position:fixed;bottom:clamp(76px,13vh,150px);left:50%;transform:translateX(-50%);z-index:24;background:#b3261e;color:#fff;font-family:Righteous;border-radius:999px;padding:4px 18px;font-size:clamp(14px,min(1.3vw,2.3vh),24px)">${T("MODE TEST · faux contenu","TEST MODE · fake content")}</div>`:""}<div class="bar"><span class="small" style="align-self:center;font-weight:800">${T("Contrôles de secours (sans cell)","Backup controls (no phone)")}</span><button data-k="home">${T("Accueil","Home")}</button><button data-k="prev">◀</button><button data-k="rev">${T("Révéler","Reveal")}</button><button data-k="next">▶</button><button data-k="tt">⏯ ${T("Minuterie","Timer")}</button><button data-k="tr">↺</button>${isF()?`<button data-k="x">✕</button>`:""}<button data-k="fs">⛶</button><button class="arm2" data-cmd="restart" data-lbl="${esc(T("🔄 Redémarrer","🔄 Restart"))}">${T("🔄 Redémarrer","🔄 Restart")}</button><button data-k="release">🔓 ${T("Libérer l'animateur","Release host")}</button><button data-k="help">?</button></div>`;
  if(bumpT>=0){const t=tvEl.querySelectorAll(".team")[bumpT];t&&t.classList.add("bump");bumpT=-1}
  if(lastXf!==null&&S.xf!==lastXf){const s=document.getElementById("strk");s.querySelector("span").textContent="✕".repeat(Math.max(1,S.x));s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}
@@ -2986,7 +2988,7 @@ function remoteShell(){
  <div class="sec" id="rcard"></div>
  <div class="sec"><h3>${T("Sons","Sounds")}</h3><div class="fxg">${[["bravo","👏","Bravo","Bravo","var(--gr)"],["rate","😢","Raté","Miss","#b3261e"],["ding","🔔","Bonne réponse","Correct","var(--te)"],["buzz","❌","Mauvaise réponse","Wrong","var(--ru)"],["fanfare","🎺","Fanfare","Fanfare","var(--ma)"],["drum","🥁","Tambour","Drumroll","var(--ink)"]].map(x=>`<button data-fx="${x[0]}" class="fxb" style="background:${x[4]}"><span class="fi">${x[1]}</span><span class="ft">${x[2]}</span>${x[2]!==x[3]?`<span class="fe">${x[3]}</span>`:""}</button>`).join("")}</div></div>
  <div class="sec"><h3>${T("Minuterie","Timer")}</h3><div class="rclock" id="rclk">0:00</div>
-  <div class="row"><button data-k="tt">⏯ ${T("Go / Pause","Go / Pause")}</button><button data-k="tr">↺ ${T("Remettre","Reset")}</button></div>
+  <button id="rtmv" data-k="tmv" style="width:100%;margin-bottom:8px"></button><div class="row"><button data-k="tt">⏯ ${T("Go / Pause","Go / Pause")}</button><button data-k="tr">↺ ${T("Remettre","Reset")}</button></div>
   <div class="row" style="margin-top:8px">${[15,30,60,90,180].map(d=>`<button data-td="${d}" style="background:var(--ink)">${d}s</button>`).join("")}</div></div>
  <div class="sec" id="rscore"></div>
  <div class="sec"><h3>${T("Réglages","Settings")}</h3>
@@ -3000,7 +3002,7 @@ function remoteShell(){
 }
 function statusR(){const el=document.getElementById("rst");if(!el)return;const ok=Date.now()-lastState<9000;el.className="st"+(ok?" ok":"");el.innerHTML=ok?T("TV connectée","TV linked"):((room&&connected)||peer?T("Recherche de la TV…","Looking for TV…")+(CODE?" ("+CODE+")":""):T("Connexion…","Connecting…"));if(!ok&&room&&connected)cmd("hello")}
 let claimT=0;
-function renderRemote(){
+function renderRemote(){{const v=document.getElementById("rtmv");if(v){v.innerHTML=S.tmv?`☑ ${T("Minuterie affichée à la télé","Timer shown on TV")}`:`☐ ${T("Minuterie cachée à la télé","Timer hidden on TV")}`;v.style.background=S.tmv?"var(--te)":"#8a8a8a"}}
  if(MODE!=="remote")return;
  if(S.host&&S.host!==ME&&lastState){rmEl.dataset.lang="";rmEl.innerHTML=`<div class="sec" style="text-align:center;margin-top:30px"><h1 class="h" style="color:var(--ru);font-size:30px">${T("Animateur déjà connecté","Host already connected")}</h1><p>${T("Un autre cellulaire anime déjà la soirée. S'il a fermé la page ou perdu le réseau, sa place se libère toute seule après 15 secondes et ce cellulaire prendra le relais. Sinon, sur l'écran TV : touche U, ou bouge la souris et clique « Libérer l'animateur ».","Another phone is already hosting. If it closed the page or lost its connection, its spot frees up after 15 seconds and this phone takes over. Otherwise, on the TV press U, or move the mouse and click “Release host”.")}</p></div>`;return}
  if(lastState&&!S.host&&Date.now()-claimT>2000){claimT=Date.now();cmd("hello")}
