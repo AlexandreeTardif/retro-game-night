@@ -2501,16 +2501,17 @@ var qrcode = function() {
 /* ---------------- CONTENT ---------------- */
 const GAMES=[
  {id:"price",n:["Le Juste Prix","The Price Is Right"],c:"#ef8a22",t:30,mus:"The Price Is Right theme song",pts:["Prix exact : +50 au plus proche sans dépasser · Plus/Moins : +20 · Avant/Maintenant : +30","Exact price: +50 closest without going over · Higher/Lower: +20 · Then vs Now: +30"]},
- {id:"feud",n:["La guerre des clans","Family Feud"],c:"#2e7a6c",t:20,mus:"Family Feud theme song",pts:["L'équipe qui gagne la manche reçoit la cagnotte","The team that wins the round takes the pot"]},
+ {id:"feud",n:["La guerre des clans","Family Feud"],c:"#2e7a6c",t:20,mus:"Family Feud theme song",pts:["Chaque réponse trouvée ajoute sa valeur (nb de personnes sur 100) à la cagnotte. L'équipe qui gagne la manche reçoit toute la cagnotte.","Each answer found adds its value (people out of 100) to the pot. The team that wins the round takes the whole pot."]},
  {id:"taste",n:["Le duel des croissants","Taste-Off"],c:"#c4441c",t:180,mus:"70s french cafe music",pts:["Voir les points de chaque manche","See each round's points"]},
  {id:"tune",n:["Devine la chanson","Guess That Tune"],c:"#6e1d2b",t:30,mus:"Name That Tune game show theme",pts:["Titre ou artiste : +10 · les deux : +20","Title or artist: +10 · both: +20"]},
  {id:"pw",n:["Mot de passe","Password"],c:"#f3b331",t:60,mus:"Password game show theme 1970s",pts:["+10 par mot deviné en 60 s","+10 per word guessed in 60 s"]},
  {id:"trivia",n:["Quiz rétro","Retro Trivia"],c:"#4f9a4b",t:20,mus:"Jeopardy think music",pts:["+20 par bonne réponse","+20 per right answer"]},
  {id:"minute",n:["Une minute pour gagner","Minute to Win It"],c:"#ef8a22",t:60,mus:"Minute to Win It theme",pts:["+100 si le défi est réussi en 60 s","+100 if the challenge is done in 60 s"]},
+ {id:"demo",n:["Partie d'essai","Practice round"],c:"#5b1f12",t:20,mus:"Family Feud theme song",pts:["Pour tester sans rien spoiler : rien ici ne fait partie de la vraie soirée","Test without spoilers: nothing here is part of the real night"]},
  {id:"finale",n:["La grande finale","Grand Finale"],c:"#c4441c",t:30,mus:"Europe The Final Countdown",pts:["Points doublés : +100 par épreuve","Double points: +100 per challenge"]}
 ];
 const SCHED=[["18:00",["Arrivée, cocktails et photos du dress code","Arrivals, drinks and dress-code photos"]],["18:30",["Quiz rétro (25 q.)","Retro Trivia (25 q.)"]],["19:00",["Le Juste Prix (3 manches)","The Price Is Right (3 rounds)"]],["19:40",["Pause souper","Dinner break"]],["20:20",["La guerre des clans (15)","Family Feud (15)"]],["21:00",["Le duel des croissants","Taste-Off"]],["21:25",["Devine la chanson (35)","Guess That Tune (35)"]],["21:55",["Pause","Break"]],["22:05",["Mot de passe (60)","Password (60)"]],["22:20",["Une minute pour gagner","Minute to Win It"]],["22:45",["La grande finale","Grand Finale"]],["23:00",["Remise du trophée","Trophy time"]]];
-const TIMES={trivia:"18:30",price:"19:00",feud:"20:20",taste:"21:00",tune:"21:25",pw:"22:05",minute:"22:20",finale:"22:45"};
+const TIMES={demo:"Essai",trivia:"18:30",price:"19:00",feud:"20:20",taste:"21:00",tune:"21:25",pw:"22:05",minute:"22:20",finale:"22:45"};
 
 const PRICE=[
  {r:1,e:"🍫",n:["Nutella","Nutella"],d:["Pot de 725 g","725 g jar"],s:"Walmart",p:8.97},
@@ -2559,6 +2560,10 @@ const FEUD=[
  {q:["Une chose associée au disco","Something associated with disco"],a:[["Boule disco","Disco ball",40],["Danser","Dancing",25],["Bee Gees","Bee Gees",15],["Souliers plateformes","Platform shoes",10],["John Travolta","John Travolta",6]]}
 ];
 
+const DEMO=[
+ {q:["(Essai) Une couleur de l'arc-en-ciel","(Practice) A colour of the rainbow"],a:[["Rouge","Red",30],["Bleu","Blue",25],["Vert","Green",18],["Jaune","Yellow",15],["Orange","Orange",8],["Violet","Purple",4]]},
+ {q:["(Essai) Un animal de compagnie","(Practice) A pet"],a:[["Chien","Dog",45],["Chat","Cat",35],["Poisson","Fish",10],["Oiseau","Bird",6],["Hamster","Hamster",4]]}
+];
 const TASTE=[
  {n:["Manche 1 · Le croissant nature à l'aveugle","Round 1 · Blind plain croissant"],d:["4 croissants nature (A, B, C, D) de provenances différentes. Chacun note chaque critère sur 5, puis l'équipe devine lequel vient de la boulangerie artisanale.","4 plain croissants (A, B, C, D) from different places. Everyone rates each criterion out of 5, then the team guesses which one is from the artisan bakery."],c:[["Feuilletage","Flakiness"],["Goût de beurre","Butter taste"],["Texture","Texture"],["Apparence","Looks"],["Coup de cœur","Overall"]],p:["+50 pour la bonne identification","+50 for the right guess"],h:["Ex. : Costco, épicerie, Première Moisson, boulangerie du coin. Cache l'étiquette sous chaque assiette.","E.g. Costco, grocery store, Première Moisson, local bakery. Hide a label under each plate."]},
  {n:["Manche 2 · Le prix du feuilleté","Round 2 · Price of the flake"],d:["Mêmes 4 croissants : placez-les du moins cher au plus cher (prix à l'unité).","Same 4 croissants: rank them from cheapest to most expensive (price each)."],c:[["Du moins cher…","Cheapest…"],["…au plus cher","…to priciest"]],p:["+20 par croissant bien placé","+20 per croissant in the right spot"],h:["Note le prix à l'unité de chaque croissant à l'avance.","Write down each croissant's unit price beforehand."]},
@@ -2624,7 +2629,7 @@ const FINALE=[
  {n:["Argent rapide","Fast money"],d:["5 questions éclair en 20 s : une couleur, un animal de ferme, un fruit jaune, un sport d'hiver, une chose dans le frigo.","5 quick questions in 20 s: a colour, a farm animal, a yellow fruit, a winter sport, something in the fridge."],a:["Top réponses : bleu, vache, banane, hockey, lait","Top answers: blue, cow, banana, hockey, milk"]},
  {n:["Quitte ou double","Double or nothing"],d:["Chaque équipe mise jusqu'à tous ses points. Question : en quelle année a eu lieu le premier Super Bowl ?","Each team bets up to all its points. Question: what year was the first Super Bowl?"],a:["1967","1967"]}
 ];
-const DATA={price:PRICE,feud:FEUD,taste:TASTE,tune:TUNE,pw:PW,trivia:TRIVIA,minute:MINUTE,finale:FINALE};
+const DATA={demo:DEMO,price:PRICE,feud:FEUD,taste:TASTE,tune:TUNE,pw:PW,trivia:TRIVIA,minute:MINUTE,finale:FINALE};
 
 /* ---------------- STATE ---------------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2704,7 +2709,9 @@ const cmd=(a,x={})=>{const c=Object.assign({a},x);if(MODE==="tv")apply(c);else{c
 
 /* ---------------- ACTIONS (TV owns state) ---------------- */
 function resetItem(){S.rev=0;S.fs=[];S.x=0;const g=game(S.g);const d=g?g.t:60;S.tm={d,end:0,left:d*1000}}
-function feudPot(){const it=FEUD[S.i.feud||0];return S.fs.reduce((t,j)=>t+(it.a[j]?it.a[j][2]:0),0)}
+const isF=()=>S.g==="feud"||S.g==="demo";
+const curF=()=>(S.g==="demo"?DEMO:FEUD)[S.i[S.g]||0];
+function feudPot(){if(!isF())return 0;const it=curF();return S.fs.reduce((t,j)=>t+(it.a[j]?it.a[j][2]:0),0)}
 function apply(c){
  const g=S.g?DATA[S.g]:null;const n=g?g.length:0;
  switch(c.a){
@@ -2714,7 +2721,7 @@ function apply(c){
  case "prev":if(g&&idx()>0){S.i[S.g]=idx()-1;resetItem()}break;
  case "goto":if(g){S.i[S.g]=Math.max(0,Math.min(n-1,c.n|0));resetItem()}break;
  case "rev":S.rev=S.rev?0:1;if(S.rev)play(S.g==="price"||S.g==="tune"?"fanfare":"ding");break;
- case "fr":{if(S.g!=="feud")break;const j=c.j|0,it=FEUD[S.i.feud||0];if(!it.a[j])break;const k=S.fs.indexOf(j);if(k<0){S.fs.push(j);play("ding")}else S.fs.splice(k,1);break}
+ case "fr":{if(!isF())break;const j=c.j|0,it=curF();if(!it.a[j])break;const k=S.fs.indexOf(j);if(k<0){S.fs.push(j);play("ding")}else S.fs.splice(k,1);break}
  case "x":S.x=Math.min(3,S.x+1);S.xf++;play("buzz");break;
  case "x0":S.x=0;break;
  case "pot":{const t=S.teams[c.t];if(t){t.s+=feudPot();play("fanfare");bump(c.t)}break}
@@ -2763,7 +2770,7 @@ function renderTv(){
  tvEl.innerHTML=`<div class="waves w1">${WAVE}</div><div class="waves w2">${WAVE}</div>
  <div class="top">${top}</div><div class="stage">${stage}</div>
  <div class="bot">${teamHtml(0)}<div class="clock" id="clk">${fmt(tm.end?tm.end-Date.now():tm.left)}</div>${teamHtml(1)}</div>
- <button class="langb" data-k="lang">${S.lang==="fr"?"English":"Français"}</button><div class="bar"><span class="small" style="align-self:center;font-weight:800">${T("Contrôles de secours (sans cell)","Backup controls (no phone)")}</span><button data-k="home">${T("Accueil","Home")}</button><button data-k="prev">◀</button><button data-k="rev">${T("Révéler","Reveal")}</button><button data-k="next">▶</button><button data-k="tt">⏯ ${T("Minuterie","Timer")}</button><button data-k="tr">↺</button>${S.g==="feud"?`<button data-k="x">✕</button>`:""}<button data-k="lang">FR/EN</button><button data-k="fs">⛶</button><button data-k="release">🔓 ${T("Libérer l'animateur","Release host")}</button><button data-k="help">?</button></div>`;
+ <button class="langb" data-k="lang">${S.lang==="fr"?"English":"Français"}</button><div class="bar"><span class="small" style="align-self:center;font-weight:800">${T("Contrôles de secours (sans cell)","Backup controls (no phone)")}</span><button data-k="home">${T("Accueil","Home")}</button><button data-k="prev">◀</button><button data-k="rev">${T("Révéler","Reveal")}</button><button data-k="next">▶</button><button data-k="tt">⏯ ${T("Minuterie","Timer")}</button><button data-k="tr">↺</button>${isF()?`<button data-k="x">✕</button>`:""}<button data-k="lang">FR/EN</button><button data-k="fs">⛶</button><button data-k="release">🔓 ${T("Libérer l'animateur","Release host")}</button><button data-k="help">?</button></div>`;
  if(bumpT>=0){const t=tvEl.querySelectorAll(".team")[bumpT];t&&t.classList.add("bump");bumpT=-1}
  if(lastXf!==null&&S.xf!==lastXf){const s=document.getElementById("strk");s.querySelector("span").textContent="✕".repeat(Math.max(1,S.x));s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}
  lastXf=S.xf;
@@ -2778,7 +2785,7 @@ function tvStage(){
   if(p.r===2){q=T(`Plus ou moins que <span class="tag">${money(p.ref)}</span> ?`,`Higher or lower than <span class="tag">${money(p.ref)}</span>?`);ans=`${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} · ${money(p.p)}`}
   if(p.r===3){q=T("Combien ça coûtait en 1935 ? Et en 2026 ?","What did it cost in 1935? And in 2026?");ans=`1935 : ${money(p.old)}<br><span style="font-size:.7em">2026 : ${money(p.p)}</span>`}
   return `<div class="big">${p.e}</div><p class="q">${L(p.n)}</p><div class="meta">${L(p.d)} · ${esc(p.s)}</div><p class="q" style="font-size:clamp(18px,2.2vw,44px);color:var(--te)">${q}</p>${A(ans)}<div class="small" style="margin-top:1vh">${T("Prix approximatifs, nov. 2026","Approximate prices, Nov 2026")}</div>`}
- case "feud":{const f=FEUD[i];return `<p class="q">${T("Nous avons sondé 100 personnes :","We surveyed 100 people:")} « ${L(f.q)} »</p><div class="xs">${"✕ ".repeat(S.x)}</div><div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
+ case "demo":case "feud":{const f=curF();return `<p class="q">${T("Nous avons sondé 100 personnes :","We surveyed 100 people:")} « ${L(f.q)} »</p><div class="xs">${"✕ ".repeat(S.x)}</div><div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
  case "taste":{const t=TASTE[i];return `<p class="q">${L(t.n)}</p><p class="rules" style="text-align:center">${L(t.d)}</p><div class="plates">${["A","B","C","D"].map(x=>`<div class="plate">${x}</div>`).join("")}</div><div class="crit">${t.c.map(c=>`<span class="pill">${L(c)}</span>`).join("")}</div><div class="meta">${L(t.p)}</div>${A(T("Dévoilez les étiquettes !","Reveal the labels!"))}`}
  case "tune":{const s=TUNE[i];return `<div class="vinyl"></div><p class="q" style="margin-top:2vh">${T("Chanson","Song")} #${i+1}</p>${A(`${esc(s[0])}<br><span style="font-size:.55em">${esc(s[1])} · ${s[2]}</span>`)}`}
  case "pw":return `<p class="meta">${T("Mot","Word")} #${i+1} / ${PW.length}</p><p class="q">${T("Un indice d'un seul mot à la fois !","One-word clues only!")}</p>${r?`<div class="pw ans show" style="background:none;box-shadow:none">${L(PW[i])}</div>`:A("")}`;
@@ -2823,7 +2830,7 @@ document.addEventListener("keydown",e=>{
  if(K==="a")return cmd("sc",{t:0,d:-10});if(K==="s")return cmd("sc",{t:1,d:-10});
  if(K==="z")return cmd("pot",{t:0});if(K==="v")return cmd("pot",{t:1});
  if(K==="f")return fullscreen();if(k==="?")return document.getElementById("tvhelp").classList.toggle("on");
- if(/^[1-8]$/.test(k)&&S.g==="feud")return cmd("fr",{j:+k-1});
+ if(/^[1-8]$/.test(k)&&isF())return cmd("fr",{j:+k-1});
 });
 function fullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 
@@ -2882,7 +2889,7 @@ function hostCard(g){
  const i=idx(),n=DATA[S.g].length;let q="",a="",extra="";
  switch(S.g){
  case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${esc(p.s)}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
- case "feud":{const f=FEUD[i];q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${T("Réponse dite par l'équipe…","Answer given by the team…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(S.teams[0].n)}</button><button class="tb" data-pot="1">→ ${esc(S.teams[1].n)}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
+ case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${T("Réponse dite par l'équipe…","Answer given by the team…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(S.teams[0].n)}</button><button class="tb" data-pot="1">→ ${esc(S.teams[1].n)}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
  case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation","Prep")} :</b> ${L(t.h)}</p>`;break}
  case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${esc(s[0])} · ${esc(s[1])} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s[1]+" "+s[0])}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
  case "pw":q=T("Montre ce mot à celui qui donne les indices :","Show this word to the clue-giver:");a=`${PW[i][0]} / ${PW[i][1]}`;break;
@@ -2890,7 +2897,7 @@ function hostCard(g){
  case "minute":{const m=MINUTE[i];q=L(m.n);a=T("Matériel : ","You need: ")+L(m.m);extra=`<ol>${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol>`;break}
  case "finale":{const f=FINALE[i];q=L(f.n);a=L(f.a);extra=`<p>${L(f.d)}</p>`;break}
  }
- if(PLAY&&a&&S.g!=="feud"){const shown=peek===S.g+i;a=shown?a:`<button id="peek" style="width:100%;background:var(--ma);color:var(--mu)">🙈 ${S.g==="pw"?T("Touche pour voir le mot (montre-le au donneur d'indices)","Tap to see the word (show the clue-giver)"):T("Réponse cachée · touche pour la voir","Hidden answer · tap to see")}</button>`;if(S.g==="tune")extra=extra.replace(/<a class="yt"[^>]*>.*?<\/a>/,shown?"$&":`<p class="small">${T("Le lien YouTube est caché aussi (il montre le titre).","The YouTube link is hidden too (it shows the title).")}</p>`)}
+ if(PLAY&&a&&!isF()){const shown=peek===S.g+i;a=shown?a:`<button id="peek" style="width:100%;background:var(--ma);color:var(--mu)">🙈 ${S.g==="pw"?T("Touche pour voir le mot (montre-le au donneur d'indices)","Tap to see the word (show the clue-giver)"):T("Réponse cachée · touche pour la voir","Hidden answer · tap to see")}</button>`;if(S.g==="tune")extra=extra.replace(/<a class="yt"[^>]*>.*?<\/a>/,shown?"$&":`<p class="small">${T("Le lien YouTube est caché aussi (il montre le titre).","The YouTube link is hidden too (it shows the title).")}</p>`)}
  return `<h3>${L(g.n)} · ${i+1} / ${n}</h3><div class="hostq">${q}</div>${a?`<div class="hostans">${a}</div>`:""}${extra}
  <div class="row" style="margin-top:10px"><button data-k="prev">◀</button><button class="revb" data-k="rev">${S.rev?T("Cacher","Hide"):T("Révéler","Reveal")}</button><button data-k="next">▶</button></div>
  <p class="small">${L(g.pts)}</p>`;
@@ -2909,8 +2916,8 @@ rmEl.addEventListener("click",e=>{
  if(b.dataset.fx)return cmd("fx",{s:b.dataset.fx});
  if(b.dataset.k){if(b.dataset.k==="lang"){S.lang=S.lang==="fr"?"en":"fr";renderRemote()}cmd(b.dataset.k)}
 });
-function checkGuess(){const el=document.getElementById("fguess");if(!el||!el.value.trim())return;const f=FEUD[S.i.feud||0];const j=feudMatch(el.value,f);
- if(j<0){lastCheck=`<b style="color:#b3261e">✕ ${T("Pas au tableau","Not on the board")}</b> · ${T("touche « Faute » si c'est final","tap “Strike” if final")}`}
+function checkGuess(){const el=document.getElementById("fguess");if(!el||!el.value.trim())return;if(!isF())return;const f=curF();const j=feudMatch(el.value,f);
+ if(j<0){lastCheck=`<b style="color:#b3261e">✕ ${T("Pas au tableau","Not on the board")}</b><div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Donner la faute","Give the strike")}</button></div><span>${T("Faute de frappe ? Retape la réponse et revérifie.","Typo? Retype it and check again.")}</span>`}
  else if(S.fs.includes(j)){lastCheck=`<b>${T("Déjà dévoilée","Already revealed")} (#${j+1})</b>`}
  else{lastCheck=`<b style="color:var(--gr)">✓ ${T("Bonne réponse ! Dévoilée à la TV","Good answer! Revealed on TV")} (#${j+1})</b> · ${T("si ce n'est pas la bonne, touche-la pour la recacher","if it's wrong, tap it to hide again")}`;cmd("fr",{j})}
  el.value="";const r=document.getElementById("fres");if(r)r.innerHTML=lastCheck}
