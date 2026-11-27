@@ -2992,7 +2992,7 @@ function renderRemote(){
  const g=S.g?game(S.g):null;
  const fgo=document.getElementById("fguess"),fv=fgo?fgo.value:"",ff=fgo&&document.activeElement===fgo;
  const ck=S.g+":"+idx();if(rmEl.dataset.ck!==ck){rmEl.dataset.ck=ck;lastCheck="";peek=-1}
- document.getElementById("rcard").innerHTML=g?hostCard(g):`<h3>${T("Programme","Run of show")}</h3>${SCHED.map(s=>`<div><b>${s[0]}</b> ${L(s[1])}</div>`).join("")}`;
+ document.getElementById("rcard").innerHTML=g?hostCard(g):`<p class="small" style="margin:0">${T("Choisis un jeu dans la liste pour commencer.","Pick a game from the list to start.")}</p>`;
  {const n=document.getElementById("fguess");if(n&&fv){n.value=fv}if(n&&ff)n.focus()}
  document.getElementById("rscore").innerHTML=`<h3>${T("Pointage","Scores")}</h3>${S.teams.map((t,k)=>`<div class="scr"><div><b>${esc(TN(t))}</b></div><div class="sv">${t.s}</div></div><div class="row">${[10,20,50,100,-10].map(d=>`<button class="${k?"tb":"ta"}" data-s="${k}" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>`).join("")}`;
  [0,1].forEach(k=>{const el=document.getElementById("tn"+k);if(el&&document.activeElement!==el)el.value=S.teams[k].n});
