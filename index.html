@@ -183,6 +183,7 @@ a.yt{display:block;text-align:center;background:#b3261e;color:#fff;font-weight:9
 .help kbd{background:#fff;border:1px solid #caa;border-radius:6px;padding:0 6px;font-family:inherit;font-weight:800}
 .tvhelp{position:fixed;inset:6vh 10vw;z-index:40;background:var(--cr2);border:5px solid var(--ru);border-radius:28px;padding:3vh 3vw;overflow:auto;display:none;font-size:clamp(14px,min(1.3vw,2.31vh),72px)}
 .tvhelp.on{display:block}
+#ytwrap{position:fixed;left:-10000px;top:0;width:320px;height:180px;opacity:0;pointer-events:none}
 #fxl{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
 .cf{position:absolute;top:-30px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
@@ -191,11 +192,11 @@ a.yt{display:block;text-align:center;background:#b3261e;color:#fff;font-weight:9
 @keyframes popup{0%{opacity:0;transform:translate(-50%,0) scale(.4)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
 .team.glow{animation:glow 1s 2}@keyframes glow{50%{box-shadow:0 0 0 8px var(--mu),0 0 40px var(--mu)}}
 .team.shake,.shk{animation:shk .45s}@keyframes shk{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
-.intro{position:absolute;inset:0;display:grid;place-items:center;background:var(--c);animation:introbg 2.6s forwards}
+.intro{position:absolute;inset:0;display:grid;place-items:center;background:var(--c);animation:introbg 5s forwards}
 .intro .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(#fff2 0 10deg,transparent 10deg 20deg);animation:rot 6s linear infinite}
-.intro .ic{position:relative;animation:introc 2.6s cubic-bezier(.2,1.4,.4,1) forwards;text-align:center;max-width:92vw}
-@keyframes introbg{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
-@keyframes introc{0%{transform:scale(.2) rotate(-12deg)}25%{transform:scale(1) rotate(0)}80%{transform:scale(1)}100%{transform:scale(1.4);opacity:0}}
+.intro .ic{position:relative;animation:introc 5s cubic-bezier(.2,1.4,.4,1) forwards;text-align:center;max-width:92vw}
+@keyframes introbg{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes introc{0%{transform:scale(.2) rotate(-12deg)}14%{transform:scale(1) rotate(0)}86%{transform:scale(1.04)}100%{transform:scale(1.4);opacity:0}}
 @media(max-width:900px){.home{grid-template-columns:1fr}#tv{height:auto;min-height:100vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -2609,6 +2610,7 @@ let TUNE=[
  ["Crazy in Love","Beyoncé",2003],["Hey Ya!","OutKast",2003],["Les étoiles filantes","Les Cowboys Fringants",2004],["Get Lucky","Daft Punk",2013],["Uptown Funk","Mark Ronson ft. Bruno Mars",2014],["Blinding Lights","The Weeknd",2019],["Levitating","Dua Lipa",2020],["Espresso","Sabrina Carpenter",2024]
 ];
 
+const YTID=["fNFzfwLM72c", "xFrGuyw1V8s", "ARt9HV9T0w8", "fJ9rUzIMcZQ", "CS9OO0S5w2k", "Gs069dndIYk", "", "", "Zi_XLOBDo_Y", "FTQbiNvZqaY", "1k8craCGpgs", "PIb6AZdTr-A", "eFjjO_lhf9c", "djV11Xbc914", "lDK9QqIzhwk", "", "eH3giaIzONA", "79fzeNUqQbQ", "hTWKbfoikeg", "", "", "Jne9t8sHpUc", "gJLIiF15wjQ", "WNIPqafd4As", "ZJL4UGSbeFg", "C-u5WLJ9Yk4", "4fndeDfaWCg", "ViwtNLUqkMY", "PWgvGjAhvIw", "", "5NV6Rdv1a3I", "OPf0YbXqDm0", "4NRXx6U8ABQ", "TUVcZfQe-Kw", "eVli-tstM5E"]; /* vidéos YouTube jouées sur la TV (vide = lien de recherche seulement) */
 let PW=[["Disco","Disco"],["Walkman","Walkman"],["Cassette","Cassette tape"],["Patins à roulettes","Roller skates"],["Disquette","Floppy disk"],["Polaroid","Polaroid"],["Disque vinyle","Vinyl record"],["Juke-box","Jukebox"],["Piñata","Piñata"],["Rubik's Cube","Rubik's Cube"],["Frisbee","Frisbee"],["Game Boy","Game Boy"],["Tourtière","Meat pie"],["Raton laveur","Raccoon"],["Igloo","Igloo"],["Tuque","Toque"],["Cabane à sucre","Sugar shack"],["Toboggan","Toboggan"],["Pingouin","Penguin"],["Volcan","Volcano"],["Pirate","Pirate"],["Astronaute","Astronaut"],["Dinosaure","Dinosaur"],["Licorne","Unicorn"],["Fantôme","Ghost"],["Vampire","Vampire"],["Sorcière","Witch"],["Robot","Robot"],["Cowboy","Cowboy"],["Chevalier","Knight"],["Sirène","Mermaid"],["Ninja","Ninja"],["Pizza","Pizza"],["Bagel","Bagel"],["Fondue","Fondue"],["Popcorn","Popcorn"],["Spaghetti","Spaghetti"],["Guimauve","Marshmallow"],["Banane","Banana"],["Ananas","Pineapple"],["Moustache","Moustache"],["Perruque","Wig"],["Lunettes de soleil","Sunglasses"],["Parapluie","Umbrella"],["Trampoline","Trampoline"],["Karaoké","Karaoke"],["Quilles","Bowling"],["Magicien","Magician"],["Arc-en-ciel","Rainbow"],["Tornade","Tornado"],["Plage","Beach"],["Camping","Camping"],["Mariage","Wedding"],["Anniversaire","Birthday"],["Télécommande","Remote control"],["Micro","Microphone"],["Trophée","Trophy"],["Bonhomme de neige","Snowman"],["Montgolfière","Hot-air balloon"],["Feu d'artifice","Fireworks"]];
 
 let TRIVIA=[
@@ -2741,7 +2743,7 @@ const fxl=document.createElement("div");fxl.id="fxl";document.body.appendChild(f
 function confetti(n=90){if(MODE!=="tv"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const cols=["#f3b331","#ef8a22","#c4441c","#2e7a6c","#fdf2de","#6e1d2b"];let h="";for(let k=0;k<n;k++){h+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[k%6]};animation-delay:${Math.random()*.5}s;animation-duration:${1.8+Math.random()*1.6}s;--r:${Math.random()*720-360}deg;--x:${Math.random()*30-15}vw;width:${8+Math.random()*10}px;height:${10+Math.random()*14}px"></i>`}const w=document.createElement("div");w.innerHTML=h;fxl.appendChild(w);setTimeout(()=>w.remove(),4200)}
 function popPts(t,d){if(MODE!=="tv")return;setTimeout(()=>{const el=tvEl.querySelectorAll(".team")[t];if(!el)return;const r=el.getBoundingClientRect();const p=document.createElement("div");p.className="pop "+(d>0?"up":"dn");p.textContent=(d>0?"+":"−")+Math.abs(d);p.style.left=(r.left+r.width/2)+"px";p.style.top=r.top+"px";fxl.appendChild(p);el.classList.add(d>0?"glow":"shake");setTimeout(()=>p.remove(),1700)},30)}
 function shake(){if(MODE!=="tv")return;tvEl.classList.remove("shk");void tvEl.offsetWidth;tvEl.classList.add("shk")}
-function intro(g){if(MODE!=="tv"||!g)return;const w=document.createElement("div");w.className="intro";w.style.setProperty("--c",g.c);w.innerHTML=`<div class="rays"></div><div class="ic"><div class="marq"><div class="in"><span class="r" style="font-size:clamp(40px,min(8vw,14vh),170px)">${L(g.n)}</span><span class="g" style="font-size:clamp(16px,min(2.4vw,4.2vh),48px)">${T("Prochain jeu","Next game")} · ${TIMES[g.id]||""}</span></div></div></div>`;fxl.appendChild(w);setTimeout(()=>w.remove(),2600)}
+function intro(g){if(MODE!=="tv"||!g)return;const w=document.createElement("div");w.className="intro";w.style.setProperty("--c",g.c);w.innerHTML=`<div class="rays"></div><div class="ic"><div class="marq"><div class="in"><span class="r" style="font-size:clamp(48px,min(9.5vw,16vh),400px)">${L(g.n)}</span><span class="g" style="font-size:clamp(18px,min(2.8vw,5vh),120px)">${T("Prochain jeu","Next game")} · ${TIMES[g.id]||""}</span></div></div></div>`;fxl.appendChild(w);setTimeout(()=>w.remove(),5000)}
 const play=s=>{if(MODE==="tv"&&FX[s])FX[s]()};
 
 /* ---------------- SYNC (Claude room, or PeerJS outside Claude, + BroadcastChannel) ---------------- */
@@ -2798,6 +2800,19 @@ function resetItem(){S.rev=0;S.fs=[];S.x=0;const g=game(S.g);const d=g?g.t:60;S.
 const isF=()=>S.g==="feud"||S.g==="demo";
 const curF=()=>(S.g==="demo"?DEMO:FEUD)[S.i[S.g]||0];
 function feudPot(){if(!isF())return 0;const it=curF();return S.fs.reduce((t,j)=>t+(it.a[j]?it.a[j][2]:0),0)}
+/* ---- lecteur YouTube caché sur la TV (Devine la chanson) ---- */
+const tuneId=()=>S.g==="tune"&&!S.test?(YTID[idx()]||""):"";
+let YTP=null,ytReady=false,ytKey=null,ytWait=0;
+function ytInit(){if(MODE!=="tv"||ytInit.done)return;ytInit.done=1;const d=document.createElement("div");d.id="ytwrap";d.innerHTML='<div id="ytp"></div>';document.body.appendChild(d);
+ window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("ytp",{width:320,height:180,playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,origin:location.origin},
+  events:{onReady:()=>{ytReady=true;ytKey=null;tuneSync()},onError:()=>{S.mu={st:"",err:1};save();broadcast()},onStateChange:e=>{const st=e.data===1?"play":e.data===2||e.data===0?"pause":null;if(st&&S.mu&&S.mu.st!==st){S.mu.st=st;save();broadcast()}}}})};
+ const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)}
+function tuneSync(){if(MODE!=="tv"||!ytReady)return;const id=tuneId();const key=id?S.g+idx()+id:null;if(key===ytKey)return;ytKey=key;clearTimeout(ytWait);
+ if(!id){try{YTP.stopVideo()}catch(e){}return}
+ S.mu={st:"",err:0};try{YTP.stopVideo()}catch(e){}
+ ytWait=setTimeout(()=>{if(ytKey===key)try{YTP.loadVideoById(id)}catch(e){}},document.querySelector(".intro")?4600:700)}
+window.__rgnYT=()=>{try{return {t:YTP.getVideoData().title,st:YTP.getPlayerState(),err:S.mu&&S.mu.err,i:idx()}}catch(e){return null}};
+function muCmd(v){if(!ytReady||!tuneId())return;try{if(v==="pp"){YTP.getPlayerState()===1?YTP.pauseVideo():YTP.playVideo()}else if(v==="rs"){YTP.seekTo(0,true);YTP.playVideo()}else if(v==="fw"){YTP.seekTo((YTP.getCurrentTime()||0)+15,true);YTP.playVideo()}}catch(e){}}
 function apply(c){
  const g=S.g?DATA[S.g]:null;const n=g?g.length:0;
  switch(c.a){
@@ -2820,12 +2835,13 @@ function apply(c){
  case "fx":play(c.s);if(c.s==="bravo")confetti(110);if(c.s==="rate")shake();break;
  case "reset":S.teams.forEach(t=>t.s=0);break;
  case "restart":{const keep={host:S.host,test:S.test,names:S.teams.map(t=>t.n)};S=fresh();S.host=keep.host;S.test=keep.test;S.teams.forEach((x,k)=>x.n=keep.names[k]);setData(S.test);FX.drum();setTimeout(()=>FX.applause(1.6,.35),900);break}
+ case "mu":if(S.g==="tune")muCmd(c.v);return;
  case "hello":break;
  case "test":{const keepHost=S.host,keepN=S.teams.map(t=>t.n);const lang=S.lang;const t=!S.test;S=fresh();S.lang=lang;S.host=keepHost;S.test=t;S.teams.forEach((x,k)=>x.n=keepN[k]);setData(t);play("drum");break}
  case "release":S.host=null;play("down");break;
  default:return;
  }
- save();renderTv();broadcast();
+ save();renderTv();broadcast();tuneSync();
 }
 let bumpT=-1;const bump=t=>{bumpT=t};
 const save=()=>{try{localStorage.setItem("rgn-state",JSON.stringify(S))}catch(e){}};
@@ -2990,7 +3006,7 @@ function hostCard(g){
  case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${L(p.s)}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?TP("PLUS","HIGHER"):TP("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
  case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${TP("Réponse dite par l'équipe…","Team's answer…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(TN(S.teams[0]))}</button><button class="tb" data-pot="1">→ ${esc(TN(S.teams[1]))}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
  case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation :","Prep:")}</b> ${L(t.h)}</p>`;break}
- case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${L(s[0])} · ${L(s[1])} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((Array.isArray(s[1])?s[1][1]:s[1])+" "+(Array.isArray(s[0])?s[0][1]:s[0]))}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
+ case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${L(s[0])} · ${L(s[1])} (${s[2]})`;const mid=tuneId();const mu=S.mu||{};extra=(mid&&!mu.err?`<div class="row" style="margin-top:8px"><button data-mu="rs">⏮ ${T("Du début","Restart")}</button><button data-mu="pp" style="background:var(--te);color:#fff">${mu.st==="play"?"⏸ "+T("Pause","Pause"):"▶ "+T("Jouer","Play")}</button><button data-mu="fw">⏩ +15 s</button></div><p class="small">${T("La chanson joue sur la télé (son seulement, le titre reste caché).","The song plays on the TV (audio only, the title stays hidden).")}</p>`:(mid?`<p class="small" style="color:#b3261e">${T("Cette vidéo ne peut pas jouer sur la télé : utilise le lien.","This video cannot play on the TV: use the link.")}</p>`:""))+`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((Array.isArray(s[1])?s[1][1]:s[1])+" "+(Array.isArray(s[0])?s[0][1]:s[0]))}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a>${mid&&!mu.err?"":`<p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`}`;break}
  case "pw":q=T("Montre ce mot à celui qui donne les indices :","Show this word to the clue-giver:");a=`${PW[i][0]} / ${PW[i][1]}`;break;
  case "trivia":{const t=TRIVIA[i],o=t.o.map((x,k)=>dual(x,t.oe?t.oe[k]:x));q=L(t.q);a=`${"ABCD"[t.c]}. ${o[t.c]}`;break}
  case "minute":{const m=MINUTE[i];q=L(m.n);a=T("Matériel : ","You need: ")+L(m.m);extra=`<ol>${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol>`;break}
@@ -3014,6 +3030,7 @@ rmEl.addEventListener("click",e=>{
  if(b.dataset.pot!==undefined)return cmd("pot",{t:+b.dataset.pot});
  if(b.dataset.td)return cmd("td",{d:+b.dataset.td});
  if(b.dataset.fx)return cmd("fx",{s:b.dataset.fx});
+ if(b.dataset.mu)return cmd("mu",{v:b.dataset.mu});
  if(b.dataset.k)cmd(b.dataset.k)
 });
 function checkGuess(){const el=document.getElementById("fguess");if(!el||!el.value.trim())return;if(!isF())return;const f=curF();const j=feudMatch(el.value,f);
@@ -3026,7 +3043,7 @@ rmEl.addEventListener("change",e=>{const m=/^tn([01])$/.exec(e.target.id||"");if
 
 /* ---------------- START ---------------- */
 function start(m){
- MODE=m;setTimeout(sndLoad,50);document.getElementById("choose").hidden=true;
+ MODE=m;setTimeout(sndLoad,50);setTimeout(ytInit,60);document.getElementById("choose").hidden=true;
  try{sessionStorage.setItem("rgn-mode",m)}catch(e){}
  if(m==="tv"){tvEl.hidden=false;ac();startPeerTv();renderTv();broadcast()}
  else{rmEl.hidden=false;remoteShell();rmEl.dataset.lang=S.lang;renderRemote();cmd("hello")}
