@@ -165,6 +165,19 @@ a.yt{display:block;text-align:center;background:#b3261e;color:#fff;font-weight:9
 .help kbd{background:#fff;border:1px solid #caa;border-radius:6px;padding:0 6px;font-family:inherit;font-weight:800}
 .tvhelp{position:fixed;inset:6vh 10vw;z-index:40;background:var(--cr2);border:5px solid var(--ru);border-radius:28px;padding:3vh 3vw;overflow:auto;display:none;font-size:clamp(14px,min(1.3vw,2.31vh),24px)}
 .tvhelp.on{display:block}
+#fxl{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.cf{position:absolute;top:-30px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+.pop{position:absolute;transform:translate(-50%,-40%);font-family:Shrikhand;font-size:clamp(48px,min(7vw,12vh),150px);text-shadow:4px 4px 0 #0005;animation:popup 1.6s ease-out forwards}
+.pop.up{color:var(--mu);-webkit-text-stroke:3px var(--ink)}.pop.dn{color:#e2261c;-webkit-text-stroke:3px #fff}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,0) scale(.4)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
+.team.glow{animation:glow 1s 2}@keyframes glow{50%{box-shadow:0 0 0 8px var(--mu),0 0 40px var(--mu)}}
+.team.shake,.shk{animation:shk .45s}@keyframes shk{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+.intro{position:absolute;inset:0;display:grid;place-items:center;background:var(--c);animation:introbg 2.6s forwards}
+.intro .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(#fff2 0 10deg,transparent 10deg 20deg);animation:rot 6s linear infinite}
+.intro .ic{position:relative;animation:introc 2.6s cubic-bezier(.2,1.4,.4,1) forwards;text-align:center;max-width:92vw}
+@keyframes introbg{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes introc{0%{transform:scale(.2) rotate(-12deg)}25%{transform:scale(1) rotate(0)}80%{transform:scale(1)}100%{transform:scale(1.4);opacity:0}}
 @media(max-width:900px){.home{grid-template-columns:1fr}#tv{height:auto;min-height:100vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -2674,8 +2687,23 @@ const FX={
  down:()=>{tone(400,0,.35,"triangle",.15,200)},
  tick:()=>tone(1200,0,.05,"square",.06),
  horn:()=>{tone(220,0,1.2,"sawtooth",.2);tone(277,0,1.2,"sawtooth",.15);tone(330,0,1.2,"sawtooth",.12)},
- drum:()=>{for(let k=0;k<14;k++)tone(90+Math.random()*30,k*.07,.08,"triangle",.25);tone(523,1,.6,"square",.15);tone(784,1,.6,"square",.12)}
+ drum:()=>{for(let k=0;k<14;k++)tone(90+Math.random()*30,k*.07,.08,"triangle",.25);tone(523,1,.6,"square",.15);tone(784,1,.6,"square",.12)},
+ applause:(dur=2.2,vol=.5)=>{const a=ac();if(!a)return;const len=Math.floor(a.sampleRate*(dur+.3)),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);
+  for(let k=0;k<dur*90;k++){const t0=Math.floor(Math.random()*dur*a.sampleRate),cl=Math.floor(a.sampleRate*.012),amp=.4+Math.random()*.6;for(let i=0;i<cl&&t0+i<len;i++)d[t0+i]+=(Math.random()*2-1)*amp*Math.exp(-i/(cl/4))}
+  const src=a.createBufferSource();src.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;f.Q.value=.6;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.25);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur+.3);src.connect(f).connect(g).connect(a.destination);src.start()},
+ crowdOoh:()=>{const a=ac();if(!a)return;const len=a.sampleRate*1.4,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const src=a.createBufferSource();src.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.Q.value=3;const t=a.currentTime;f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(350,t+1.3);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.2);g.gain.linearRampToValueAtTime(0,t+1.4);src.connect(f).connect(g).connect(a.destination);src.start()},
+ sad:()=>{[[392,0,.35],[370,.38,.35],[349,.76,.35]].forEach(([f,t,d])=>tone(f,t,d,"sawtooth",.16));const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();o.type="sawtooth";const t=a.currentTime+1.14;o.frequency.setValueAtTime(330,t);l.frequency.value=6;lg.gain.value=8;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+1.05);l.stop(t+1.05)},
+ good:()=>{FX.ding();setTimeout(()=>FX.applause(1.6,.35),150)},
+ bad:()=>{FX.buzz();setTimeout(FX.crowdOoh,300)},
+ bravo:()=>{FX.fanfare();FX.applause(2.6,.55)},
+ rate:()=>{FX.sad()}
 };
+/* ---- effets visuels (écran TV) ---- */
+const fxl=document.createElement("div");fxl.id="fxl";document.body.appendChild(fxl);
+function confetti(n=90){if(MODE!=="tv"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const cols=["#f3b331","#ef8a22","#c4441c","#2e7a6c","#fdf2de","#6e1d2b"];let h="";for(let k=0;k<n;k++){h+=`<i class="cf" style="left:${Math.random()*100}vw;background:${cols[k%6]};animation-delay:${Math.random()*.5}s;animation-duration:${1.8+Math.random()*1.6}s;--r:${Math.random()*720-360}deg;--x:${Math.random()*30-15}vw;width:${8+Math.random()*10}px;height:${10+Math.random()*14}px"></i>`}const w=document.createElement("div");w.innerHTML=h;fxl.appendChild(w);setTimeout(()=>w.remove(),4200)}
+function popPts(t,d){if(MODE!=="tv")return;setTimeout(()=>{const el=tvEl.querySelectorAll(".team")[t];if(!el)return;const r=el.getBoundingClientRect();const p=document.createElement("div");p.className="pop "+(d>0?"up":"dn");p.textContent=(d>0?"+":"−")+Math.abs(d);p.style.left=(r.left+r.width/2)+"px";p.style.top=r.top+"px";fxl.appendChild(p);el.classList.add(d>0?"glow":"shake");setTimeout(()=>p.remove(),1700)},30)}
+function shake(){if(MODE!=="tv")return;tvEl.classList.remove("shk");void tvEl.offsetWidth;tvEl.classList.add("shk")}
+function intro(g){if(MODE!=="tv"||!g)return;const w=document.createElement("div");w.className="intro";w.style.setProperty("--c",g.c);w.innerHTML=`<div class="rays"></div><div class="ic"><div class="marq"><div class="in"><span class="r" style="font-size:clamp(40px,min(8vw,14vh),170px)">${L(g.n)}</span><span class="g" style="font-size:clamp(16px,min(2.4vw,4.2vh),48px)">${T("Prochain jeu","Next game")} · ${TIMES[g.id]||""}</span></div></div></div>`;fxl.appendChild(w);setTimeout(()=>w.remove(),2600)}
 const play=s=>{if(MODE==="tv"&&FX[s])FX[s]()};
 
 /* ---------------- SYNC (Claude room, or PeerJS outside Claude, + BroadcastChannel) ---------------- */
@@ -2733,22 +2761,22 @@ function apply(c){
  const g=S.g?DATA[S.g]:null;const n=g?g.length:0;
  switch(c.a){
  case "home":S.g=null;break;
- case "game":if(DATA[c.g]){S.g=c.g;resetItem();FX.drum()}break;
+ case "game":if(DATA[c.g]){S.g=c.g;resetItem();FX.drum();setTimeout(()=>FX.applause(1.4,.3),900);intro(game(c.g))}break;
  case "next":if(g&&idx()<n-1){S.i[S.g]=idx()+1;resetItem()}break;
  case "prev":if(g&&idx()>0){S.i[S.g]=idx()-1;resetItem()}break;
  case "goto":if(g){S.i[S.g]=Math.max(0,Math.min(n-1,c.n|0));resetItem()}break;
- case "rev":S.rev=S.rev?0:1;if(S.rev)play(S.g==="price"||S.g==="tune"?"fanfare":"ding");break;
- case "fr":{if(!isF())break;const j=c.j|0,it=curF();if(!it.a[j])break;const k=S.fs.indexOf(j);if(k<0){S.fs.push(j);play("ding")}else S.fs.splice(k,1);break}
- case "x":S.x=Math.min(3,S.x+1);S.xf++;play("buzz");break;
+ case "rev":S.rev=S.rev?0:1;if(S.rev){play(S.g==="price"||S.g==="tune"?"fanfare":"ding");confetti(40)}break;
+ case "fr":{if(!isF())break;const j=c.j|0,it=curF();if(!it.a[j])break;const k=S.fs.indexOf(j);if(k<0){S.fs.push(j);play("good");confetti(50)}else S.fs.splice(k,1);break}
+ case "x":S.x=Math.min(3,S.x+1);S.xf++;play("bad");shake();break;
  case "x0":S.x=0;break;
- case "pot":{const t=S.teams[c.t];if(t){t.s+=feudPot();play("fanfare");bump(c.t)}break}
- case "sc":{const t=S.teams[c.t];if(t){t.s+=(+c.d||0);play(c.d>0?"coin":"down");bump(c.t)}break}
+ case "pot":{const t=S.teams[c.t];if(t){const v=feudPot();t.s+=v;play("bravo");bump(c.t);popPts(c.t,v);confetti(110)}break}
+ case "sc":{const t=S.teams[c.t];if(t){const v=+c.d||0;t.s+=v;if(v>0){play("coin");setTimeout(()=>FX.applause(1.2,.3),120);if(v>=50)confetti(70)}else{play("sad")}bump(c.t);popPts(c.t,v)}break}
  case "tn":{const t=S.teams[c.t];if(t&&typeof c.v==="string")t.n=c.v.slice(0,28)||t.n;break}
  case "tt":if(S.tm.end){S.tm.left=Math.max(0,S.tm.end-Date.now());S.tm.end=0}else{if(S.tm.left<=0)S.tm.left=S.tm.d*1000;S.tm.end=Date.now()+S.tm.left}break;
  case "tr":S.tm.end=0;S.tm.left=S.tm.d*1000;break;
  case "td":{const d=Math.max(5,Math.min(600,c.d|0));S.tm={d,end:0,left:d*1000};break}
  case "lang":S.lang=S.lang==="fr"?"en":"fr";break;
- case "fx":play(c.s);break;
+ case "fx":play(c.s);if(c.s==="bravo")confetti(110);if(c.s==="rate")shake();break;
  case "reset":S.teams.forEach(t=>t.s=0);break;
  case "hello":break;
  case "test":{const keepHost=S.host,keepN=S.teams.map(t=>t.n);const lang=S.lang;const t=!S.test;S=fresh();S.lang=lang;S.host=keepHost;S.test=t;S.teams.forEach((x,k)=>x.n=keepN[k]);setData(t);play("drum");break}
@@ -2863,7 +2891,7 @@ function remoteShell(){
   <div class="row"><button data-k="tt">⏯ ${T("Go / Pause","Go / Pause")}</button><button data-k="tr">↺ ${T("Remettre","Reset")}</button></div>
   <div class="row" style="margin-top:8px">${[15,30,60,90,180].map(d=>`<button data-td="${d}" style="background:var(--ink)">${d}s</button>`).join("")}</div></div>
  <div class="sec" id="rscore"></div>
- <div class="sec"><h3>${T("Sons","Sounds")}</h3><div class="row">${[["ding","Ding"],["buzz","Buzz"],["fanfare","Fanfare"],["drum",T("Tambour","Drum")]].map(s=>`<button data-fx="${s[0]}" style="background:var(--or)">${s[1]}</button>`).join("")}</div></div>
+ <div class="sec"><h3>${T("Sons","Sounds")}</h3><div class="row">${[["bravo",T("👏 Bravo","👏 Bravo")],["rate",T("😢 Raté","😢 Miss")],["ding","Ding"],["buzz","Buzz"],["fanfare","Fanfare"],["drum",T("Tambour","Drum")]].map(s=>`<button data-fx="${s[0]}" style="background:var(--or)">${s[1]}</button>`).join("")}</div></div>
  <div class="sec"><h3>${T("Réglages","Settings")}</h3>
   <label class="small">${T("Équipe 1","Team 1")}<input type="text" id="tn0" maxlength="28"></label>
   <label class="small">${T("Équipe 2","Team 2")}<input type="text" id="tn1" maxlength="28"></label>
