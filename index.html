@@ -2940,7 +2940,7 @@ function tvStage(){
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 let lastSec=-1;
 function tick(){
- if(MODE==="tv"){const tm=S.tm,el=document.getElementById("clk");if(!el)return;
+ if(MODE==="tv"){const tm=S.tm,el=document.getElementById("clk");if(!el)return;el.classList.toggle("tmhid",!S.tmv);
   let left=tm.end?tm.end-Date.now():tm.left;
   if(tm.end&&left<=0){S.tm.end=0;S.tm.left=0;left=0;play("horn");save();broadcast()}
   const sec=Math.ceil(left/1000);if(tm.end&&sec!==lastSec&&sec<=5&&sec>0)play("tick");lastSec=sec;
