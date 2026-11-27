@@ -2831,6 +2831,7 @@ function fullscreen(){try{if(document.fullscreenElement)document.exitFullscreen(
 const rmEl=document.getElementById("rm");
 function remoteShell(){
  rmEl.innerHTML=`<div class="rhead"><h1 class="h">${T("Télécommande","Remote")}</h1><span class="st" id="rst">…</span></div>
+ <button id="playT" style="width:100%;background:${PLAY?"var(--ru)":"var(--ink)"}">${PLAY?T("🙈 Je joue aussi : OUI (réponses cachées)","🙈 I'm playing too: ON (answers hidden)"):T("👀 Je joue aussi : NON (réponses visibles)","👀 I'm playing too: OFF (answers shown)")}</button>
  <div class="sec"><h3>${T("Jeux","Games")}</h3><div class="gbtns" id="rgames"></div></div>
  <div class="sec" id="rcard"></div>
  <div class="sec"><h3>${T("Minuterie","Timer")}</h3><div class="rclock" id="rclk">0:00</div>
@@ -2854,17 +2855,34 @@ function renderRemote(){
  if(!document.getElementById("rcard")||rmEl.dataset.lang!==S.lang){remoteShell();rmEl.dataset.lang=S.lang}
  document.getElementById("rgames").innerHTML=`<button data-k="home" class="${S.g?"":"on"}" style="--c:var(--ink)">${T("Accueil","Home")}</button>`+GAMES.map(g=>`<button data-g="${g.id}" class="${S.g===g.id?"on":""}" style="--c:${g.c}">${L(g.n)}</button>`).join("");
  const g=S.g?game(S.g):null;
+ const fgo=document.getElementById("fguess"),fv=fgo?fgo.value:"",ff=fgo&&document.activeElement===fgo;
+ const ck=S.g+":"+idx();if(rmEl.dataset.ck!==ck){rmEl.dataset.ck=ck;lastCheck="";peek=-1}
  document.getElementById("rcard").innerHTML=g?hostCard(g):`<h3>${T("Programme","Run of show")}</h3>${SCHED.map(s=>`<div><b>${s[0]}</b> ${L(s[1])}</div>`).join("")}`;
+ {const n=document.getElementById("fguess");if(n&&fv){n.value=fv}if(n&&ff)n.focus()}
  document.getElementById("rscore").innerHTML=`<h3>${T("Pointage","Scores")}</h3>${S.teams.map((t,k)=>`<div class="scr"><div><b>${esc(t.n)}</b></div><div class="sv">${t.s}</div></div><div class="row">${[10,20,50,100,-10].map(d=>`<button class="${k?"tb":"ta"}" data-s="${k}" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}</div>`).join("")}`;
  [0,1].forEach(k=>{const el=document.getElementById("tn"+k);if(el&&document.activeElement!==el)el.value=S.teams[k].n});
  document.getElementById("rmus").innerHTML=g?`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(g.mus)}" target="_blank" rel="noopener">♪ ${T("Musique thème de ce jeu (YouTube)","Theme music for this game (YouTube)")}</a>`:"";
  statusR();tick();
 }
+/* ---- "Je joue aussi" : vérifie sans montrer ---- */
+let PLAY=false;try{PLAY=localStorage.getItem("rgn-play")==="1"}catch(e){}
+let peek=-1,lastCheck="";
+const norm=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("les une des dans pour avec son sa ses mon mes the and for with your you leur aux par sur est faire aller mettre avoir etre chose quelque".split(" "));
+const SYN={dents:["brosse","brosser","dentifrice"],toilette:["toilettes","pipi","bain","wc","salle"],cell:["telephone","phone","cellulaire","iphone","ecran","texto","tiktok","instagram"],lire:["livre","lecture"],reveil:["alarme","cadran","dormi","sommeil"],prier:["priere"],sable:["sand"],vagues:["vague","eau","mer","ocean"],coquillages:["coquillage","coquille"],sauveteur:["sauveteuse"],parasol:["parapluie"],goelands:["goeland","mouette","mouettes","oiseau","oiseaux"],trafic:["traffic","bouchon","congestion","circulation","bouchons"],auto:["voiture","char","crevaison","pneu","batterie"],meteo:["neige","tempete","pluie","verglas"],enfants:["enfant","kids","garderie","bebe"],araignees:["araignee"],hauteurs:["hauteur","vertige"],serpents:["serpent"],mort:["mourir","deces"],clowns:["clown"],public:["parler","discours","oral"],sirop:["erable"],castor:["castors"],orignal:["orignaux"],danser:["danse","dance"],manger:["repas","bouffe","souper","gateau"],pleurer:["pleure","larmes"],boire:["alcool","bière","biere","vin","champagne"],embrasser:["bisou","baiser","becquer"],pattes:["elephant","evase","evases"],epaulettes:["epaulette"],jambieres:["jambiere"],plateformes:["plateforme","talons"],mullet:["longueuil"],chouchou:["chouchous"],vin:["boisson","boissons","biere","alcool","bouteille"],nourriture:["bouffe","dessert","plat","gateau"],cadeau:["present"],chips:["croustilles"],ami:["amie","chum","blonde","date"],clavier:["ordi","ordinateur"],porte:["serrure","maison"],telephone:["cell","cellulaire"],fromage:["mozzarella"],saucisse:["saucisses"],poivrons:["poivron","piment"],ananas:["pineapple"],chanter:["chante","chanson"],cheveux:["shampoing","shampooing"],raser:["rasage"],reflechir:["penser","pensee"],pipi:["uriner","urine"],grippe:["rhume","fievre","malade","covid","gastro"],lendemain:["veille","brosse","hangover","gueule"],fatigue:["fatigue","epuise","tanne"],mentale:["burnout","stress"],cles:["cle","clefs","clef"],lunettes:["lunette"],portefeuille:["porte","sacoche","wallet"],bas:["chaussette","chaussettes"],manette:["telecommande","remote"],ski:["skier","planche","snowboard"],patin:["patiner","patinage"],glissade:["glisser","traineau","luge"],raquette:["raquettes"],boule:["disco","miroir"],gees:["bee"],travolta:["john"]};
+function feudMatch(input,f){
+ const it=norm(input).split(" ").filter(w=>w.length>=3&&!STOP.has(w));if(!it.length)return -1;
+ const near=(a,b)=>a===b||(a.length>=4&&b.length>=4&&a.slice(0,5)===b.slice(0,5));
+ let best=-1,bs=0;
+ f.a.forEach((x,j)=>{let keys=[...norm(x[0]).split(" "),...norm(x[1]).split(" ")].filter(w=>w.length>=3&&!STOP.has(w));keys.slice().forEach(k=>{if(SYN[k])keys.push(...SYN[k].map(norm))});
+  const sc=it.filter(t=>keys.some(k=>near(t,k))).length;if(sc>bs){bs=sc;best=j}});
+ return best;
+}
 function hostCard(g){
  const i=idx(),n=DATA[S.g].length;let q="",a="",extra="";
  switch(S.g){
  case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${esc(p.s)}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
- case "feud":{const f=FEUD[i];q=L(f.q);extra=f.a.map((x,j)=>`<button class="fb ${S.fs.includes(j)?"on":""}" data-f="${j}"><span>${j+1}. ${L(x)}</span><b>${x[2]}</b></button>`).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(S.teams[0].n)}</button><button class="tb" data-pot="1">→ ${esc(S.teams[1].n)}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
+ case "feud":{const f=FEUD[i];q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${T("Réponse dite par l'équipe…","Answer given by the team…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(S.teams[0].n)}</button><button class="tb" data-pot="1">→ ${esc(S.teams[1].n)}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
  case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation","Prep")} :</b> ${L(t.h)}</p>`;break}
  case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${esc(s[0])} · ${esc(s[1])} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s[1]+" "+s[0])}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
  case "pw":q=T("Montre ce mot à celui qui donne les indices :","Show this word to the clue-giver:");a=`${PW[i][0]} / ${PW[i][1]}`;break;
@@ -2872,6 +2890,7 @@ function hostCard(g){
  case "minute":{const m=MINUTE[i];q=L(m.n);a=T("Matériel : ","You need: ")+L(m.m);extra=`<ol>${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol>`;break}
  case "finale":{const f=FINALE[i];q=L(f.n);a=L(f.a);extra=`<p>${L(f.d)}</p>`;break}
  }
+ if(PLAY&&a&&S.g!=="feud"){const shown=peek===S.g+i;a=shown?a:`<button id="peek" style="width:100%;background:var(--ma);color:var(--mu)">🙈 ${S.g==="pw"?T("Touche pour voir le mot (montre-le au donneur d'indices)","Tap to see the word (show the clue-giver)"):T("Réponse cachée · touche pour la voir","Hidden answer · tap to see")}</button>`;if(S.g==="tune")extra=extra.replace(/<a class="yt"[^>]*>.*?<\/a>/,shown?"$&":`<p class="small">${T("Le lien YouTube est caché aussi (il montre le titre).","The YouTube link is hidden too (it shows the title).")}</p>`)}
  return `<h3>${L(g.n)} · ${i+1} / ${n}</h3><div class="hostq">${q}</div>${a?`<div class="hostans">${a}</div>`:""}${extra}
  <div class="row" style="margin-top:10px"><button data-k="prev">◀</button><button class="revb" data-k="rev">${S.rev?T("Cacher","Hide"):T("Révéler","Reveal")}</button><button data-k="next">▶</button></div>
  <p class="small">${L(g.pts)}</p>`;
@@ -2879,14 +2898,23 @@ function hostCard(g){
 rmEl.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="rreset"){if(b.dataset.arm){cmd("reset");delete b.dataset.arm;b.textContent=T("Scores à zéro","Reset scores")}else{b.dataset.arm=1;b.textContent=T("Touche encore pour confirmer","Tap again to confirm");setTimeout(()=>{delete b.dataset.arm},4000)}return}
- if(b.dataset.g)return cmd("game",{g:b.dataset.g});
- if(b.dataset.f!==undefined)return cmd("fr",{j:+b.dataset.f});
+ if(b.id==="playT"){PLAY=!PLAY;try{localStorage.setItem("rgn-play",PLAY?"1":"0")}catch(x){}remoteShell();rmEl.dataset.lang=S.lang;return renderRemote()}
+ if(b.id==="peek"){peek=S.g+idx();return renderRemote()}
+ if(b.id==="fcheck")return checkGuess();
+ if(b.dataset.g){lastCheck="";return cmd("game",{g:b.dataset.g})}
+ if(b.dataset.f!==undefined){if(PLAY&&!S.fs.includes(+b.dataset.f)){b.dataset.arm?cmd("fr",{j:+b.dataset.f}):(b.dataset.arm=1,b.querySelector("span").textContent=T("Touche encore pour dévoiler à la TV","Tap again to reveal on TV"));return}return cmd("fr",{j:+b.dataset.f})}
  if(b.dataset.s!==undefined)return cmd("sc",{t:+b.dataset.s,d:+b.dataset.d});
  if(b.dataset.pot!==undefined)return cmd("pot",{t:+b.dataset.pot});
  if(b.dataset.td)return cmd("td",{d:+b.dataset.td});
  if(b.dataset.fx)return cmd("fx",{s:b.dataset.fx});
  if(b.dataset.k){if(b.dataset.k==="lang"){S.lang=S.lang==="fr"?"en":"fr";renderRemote()}cmd(b.dataset.k)}
 });
+function checkGuess(){const el=document.getElementById("fguess");if(!el||!el.value.trim())return;const f=FEUD[S.i.feud||0];const j=feudMatch(el.value,f);
+ if(j<0){lastCheck=`<b style="color:#b3261e">✕ ${T("Pas au tableau","Not on the board")}</b> · ${T("touche « Faute » si c'est final","tap “Strike” if final")}`}
+ else if(S.fs.includes(j)){lastCheck=`<b>${T("Déjà dévoilée","Already revealed")} (#${j+1})</b>`}
+ else{lastCheck=`<b style="color:var(--gr)">✓ ${T("Bonne réponse ! Dévoilée à la TV","Good answer! Revealed on TV")} (#${j+1})</b> · ${T("si ce n'est pas la bonne, touche-la pour la recacher","if it's wrong, tap it to hide again")}`;cmd("fr",{j})}
+ el.value="";const r=document.getElementById("fres");if(r)r.innerHTML=lastCheck}
+rmEl.addEventListener("keydown",e=>{if(e.target.id==="fguess"&&e.key==="Enter"){e.preventDefault();checkGuess()}});
 rmEl.addEventListener("change",e=>{const m=/^tn([01])$/.exec(e.target.id||"");if(m)cmd("tn",{t:+m[1],v:e.target.value.trim()})});
 
 /* ---------------- START ---------------- */
