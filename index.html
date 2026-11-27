@@ -25,6 +25,20 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 14px;background:var(--te);color:var(--cr2);font-weight:800;box-shadow:0 4px 0 #0003}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.en{display:block;font-size:.6em;line-height:1.15;opacity:.85;font-style:italic;font-weight:inherit;margin-top:.1em}
+#rm .en,.tile .en,.pill .en,.tag .en,.meta .en,.sched .en,.bar .en,.qrbox .en,.small .en,.team .en,.sub .en,button .en{display:inline;font-size:.82em;margin:0}
+#rm .en::before,.tile .en::before,.pill .en::before,.tag .en::before,.meta .en::before,.sched .en::before,.bar .en::before,.qrbox .en::before,.small .en::before,.sub .en::before,button .en::before{content:" / ";font-style:normal;opacity:.6}
+.opt .en,.rules .en{display:block;font-size:.68em}
+.slot .en{display:inline;font-size:.7em}.slot .en::before{content:" / ";font-style:normal;opacity:.6}
+.slot{font-size:clamp(16px,min(1.9vw,3.4vh),40px)!important;min-height:0!important;padding:.6vh 1vw!important}
+.big{font-size:clamp(44px,min(7vw,11vh),170px)!important}
+.card{padding:2vh 2.4vw!important}
+.ans{font-size:clamp(26px,min(3.6vw,6.4vh),86px)!important;margin-top:1.4vh!important}
+.q{font-size:clamp(20px,min(2.6vw,4.6vh),58px)!important}
+.sched{font-size:clamp(10px,min(.85vw,1.5vh),17px)!important;line-height:1.3;padding:.6vh .8vw!important}
+.tile{padding:.6vh .8vw!important}.gtiles{gap:.8vh .8vw!important}
+.qrbox{font-size:clamp(11px,min(1vw,1.8vh),20px)!important}
+.plate{width:clamp(56px,min(7vw,11vh),150px)!important;font-size:clamp(24px,min(3vw,5vh),64px)!important}.plates{margin-top:1vh!important}.crit{margin-top:1vh!important}
 .h{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
 .rt{font-family:Righteous,system-ui,sans-serif}
 .waves{position:absolute;pointer-events:none;z-index:0}
@@ -192,7 +206,7 @@ a.yt{display:block;text-align:center;background:#b3261e;color:#fff;font-weight:9
       <button id="pickRm">La télécommande / Remote</button>
     </div>
     <div id="codeRow" hidden style="margin-top:18px"><p><b>Code affiché sur la TV</b> / <i>Code shown on the TV</i></p><div class="row" style="max-width:360px;margin:0 auto"><input type="text" id="codeIn" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ex. K7QP" style="text-transform:uppercase;font-size:22px;text-align:center"><button id="codeGo" style="min-width:0;flex:none;font-size:20px">OK</button></div></div>
-    <p class="small">Ordinateur branché sur la télé : choisis « Écran TV ». Cellulaire : scanne le code QR affiché sur la TV, ou choisis « Télécommande » et entre le code.</p>
+    <p class="small">Ordinateur branché sur la télé : choisis « Écran TV ». Cellulaire : scanne le code QR affiché sur la TV, ou choisis « Télécommande » et entre le code.<br><i>Computer on the TV: pick “TV screen”. Phone: scan the QR code on the TV, or pick “Remote” and type the code.</i></p>
   </div>
 </div>
 <div id="tv" hidden></div>
@@ -2661,16 +2675,18 @@ function setData(t){t=!!t;if(t===dataTest)return;dataTest=t;const D=t?FAKE:REAL;
 
 /* ---------------- STATE ---------------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fresh=()=>({lang:"fr",g:null,host:null,test:false,i:{},rev:0,fs:[],x:0,xf:0,teams:[{n:"Équipe Disco",s:0},{n:"Équipe Funky",s:0}],tm:{d:60,end:0,left:60000}});
+const fresh=()=>({lang:"fr",g:null,host:null,test:false,i:{},rev:0,fs:[],x:0,xf:0,teams:[{n:"Disco",s:0},{n:"Funky",s:0}],tm:{d:60,end:0,left:60000}});
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem("rgn-state")||"null");if(s&&s.teams)S=Object.assign(fresh(),s)}catch(e){}
 setData(S.test);
-const L=x=>Array.isArray(x)?x[S.lang==="en"?1:0]:x;
-const T=(fr,en)=>S.lang==="en"?en:fr;
-const TN=t=>S.lang==="en"&&/^Équipe /.test(t.n)?"Team "+t.n.slice(7):t.n;
+const dual=(f,e)=>(e===undefined||f===e)?f:`${f}<span class="en">${e}</span>`;
+const L=x=>Array.isArray(x)?dual(x[0],x[1]):x;
+const TP=(f,e)=>f===e?f:f+" / "+e;
+const T=(fr,en)=>dual(fr,en);
+const TN=t=>t.n;
 const game=id=>GAMES.find(g=>g.id===id);
 const idx=()=>S.i[S.g]||0;
-const money=v=>v>=1000?v.toLocaleString(S.lang==="en"?"en-CA":"fr-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}):v.toLocaleString(S.lang==="en"?"en-CA":"fr-CA",{style:"currency",currency:"CAD"});
+const money=v=>v>=1000?v.toLocaleString("fr-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}):v.toLocaleString("fr-CA",{style:"currency",currency:"CAD"});
 let MODE=null;
 const QR=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39" class="qr" aria-label="QR"><path fill="#fff" d="M0 0h39v39h-39z"/><path class="qrline" stroke="#000" d="M3 3.5h7m1 0h2m1 0h1m2 0h1m1 0h3m4 0h1m2 0h7m-33 1h1m5 0h1m2 0h2m6 0h1m1 0h4m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h1m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m4 0h1m2 0h2m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h2m2 0h4m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m1 0h1m1 0h5m2 0h1m-22 1h1m3 0h1m1 0h5m6 0h1m1 0h1m1 0h1m2 0h6m2 0h1m-33 1h3m4 0h3m1 0h1m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m3 0h3m-31 1h1m1 0h2m1 0h2m1 0h1m2 0h1m2 0h3m4 0h4m3 0h1m1 0h1m-31 1h1m3 0h1m1 0h5m2 0h1m2 0h3m1 0h1m1 0h2m6 0h2m-32 1h2m2 0h2m5 0h4m2 0h5m3 0h4m1 0h2m-33 1h1m4 0h1m5 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m-31 1h1m1 0h7m2 0h1m1 0h1m2 0h1m1 0h2m3 0h1m1 0h3m2 0h2m-31 1h2m6 0h1m1 0h1m2 0h1m2 0h1m1 0h4m2 0h4m-26 1h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m3 0h2m3 0h1m1 0h4m-29 1h3m1 0h5m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m3 0h2m-31 1h1m1 0h6m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m-31 1h3m1 0h1m1 0h2m1 0h2m2 0h1m6 0h3m2 0h2m-28 1h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h2m2 0h2m1 0h1m3 0h1m1 0h2m1 0h2m-33 1h1m2 0h2m2 0h2m1 0h1m1 0h1m5 0h3m1 0h1m2 0h3m2 0h2m-30 1h5m2 0h1m2 0h1m1 0h2m1 0h1m3 0h4m2 0h2m1 0h2m-30 1h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m-32 1h2m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m2 0h1m1 0h11m1 0h2m-25 1h2m1 0h1m1 0h3m2 0h1m5 0h1m3 0h1m1 0h1m-31 1h7m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m-32 1h1m5 0h1m5 0h1m2 0h1m1 0h5m2 0h1m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m4 0h4m1 0h1m2 0h4m1 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h1m4 0h2m1 0h1m1 0h4m-30 1h1m5 0h1m2 0h1m1 0h4m2 0h5m1 0h2m-25 1h7m1 0h4m3 0h3m1 0h3m1 0h2m5 0h1m1 0h1"/></svg>`;
 let ME="";try{ME=localStorage.getItem("rgn-me")||"";if(!ME){ME="h"+Math.random().toString(36).slice(2,10);localStorage.setItem("rgn-me",ME)}}catch(e){ME="h"+Math.random().toString(36).slice(2,10)}
@@ -2816,7 +2832,7 @@ function renderTv(){
  tvEl.innerHTML=`<div class="waves w1">${WAVE}</div><div class="waves w2">${WAVE}</div>
  <div class="top">${top}</div><div class="stage">${stage}</div>
  <div class="bot">${teamHtml(0)}<div class="clock" id="clk">${fmt(tm.end?tm.end-Date.now():tm.left)}</div>${teamHtml(1)}</div>
- ${S.test?`<div style="position:fixed;bottom:clamp(76px,13vh,150px);left:50%;transform:translateX(-50%);z-index:24;background:#b3261e;color:#fff;font-family:Righteous;border-radius:999px;padding:4px 18px;font-size:clamp(14px,min(1.3vw,2.3vh),24px)">${T("MODE TEST · faux contenu","TEST MODE · fake content")}</div>`:""}<button class="langb" data-k="lang">${S.lang==="fr"?"English":"Français"}</button><div class="bar"><span class="small" style="align-self:center;font-weight:800">${T("Contrôles de secours (sans cell)","Backup controls (no phone)")}</span><button data-k="home">${T("Accueil","Home")}</button><button data-k="prev">◀</button><button data-k="rev">${T("Révéler","Reveal")}</button><button data-k="next">▶</button><button data-k="tt">⏯ ${T("Minuterie","Timer")}</button><button data-k="tr">↺</button>${isF()?`<button data-k="x">✕</button>`:""}<button data-k="lang">FR/EN</button><button data-k="fs">⛶</button><button data-k="release">🔓 ${T("Libérer l'animateur","Release host")}</button><button data-k="help">?</button></div>`;
+ ${S.test?`<div style="position:fixed;bottom:clamp(76px,13vh,150px);left:50%;transform:translateX(-50%);z-index:24;background:#b3261e;color:#fff;font-family:Righteous;border-radius:999px;padding:4px 18px;font-size:clamp(14px,min(1.3vw,2.3vh),24px)">${T("MODE TEST · faux contenu","TEST MODE · fake content")}</div>`:""}<div class="bar"><span class="small" style="align-self:center;font-weight:800">${T("Contrôles de secours (sans cell)","Backup controls (no phone)")}</span><button data-k="home">${T("Accueil","Home")}</button><button data-k="prev">◀</button><button data-k="rev">${T("Révéler","Reveal")}</button><button data-k="next">▶</button><button data-k="tt">⏯ ${T("Minuterie","Timer")}</button><button data-k="tr">↺</button>${isF()?`<button data-k="x">✕</button>`:""}<button data-k="fs">⛶</button><button data-k="release">🔓 ${T("Libérer l'animateur","Release host")}</button><button data-k="help">?</button></div>`;
  if(bumpT>=0){const t=tvEl.querySelectorAll(".team")[bumpT];t&&t.classList.add("bump");bumpT=-1}
  if(lastXf!==null&&S.xf!==lastXf){const s=document.getElementById("strk");s.querySelector("span").textContent="✕".repeat(Math.max(1,S.x));s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}
  lastXf=S.xf;
@@ -2828,16 +2844,16 @@ function tvStage(){
  switch(S.g){
  case "price":{const p=PRICE[i];let q="",ans="";
   if(p.r===1){q=T("Quel est le prix ? Le plus proche sans dépasser gagne !","What's the price? Closest without going over wins!");ans=money(p.p)}
-  if(p.r===2){q=T(`Plus ou moins que <span class="tag">${money(p.ref)}</span> ?`,`Higher or lower than <span class="tag">${money(p.ref)}</span>?`);ans=`${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} · ${money(p.p)}`}
+  if(p.r===2){q=T(`Plus ou moins que <span class="tag">${money(p.ref)}</span> ?`,`Higher or lower than <span class="tag">${money(p.ref)}</span>?`);ans=`${p.p>p.ref?TP("PLUS","HIGHER"):TP("MOINS","LOWER")} · ${money(p.p)}`}
   if(p.r===3){q=T("Combien ça coûtait en 1935 ? Et en 2026 ?","What did it cost in 1935? And in 2026?");ans=`1935 : ${money(p.old)}<br><span style="font-size:.7em">2026 : ${money(p.p)}</span>`}
-  return `<div class="big">${p.e}</div><p class="q">${L(p.n)}</p><div class="meta">${L(p.d)} · ${esc(L(p.s))}</div><p class="q" style="font-size:clamp(18px,2.2vw,44px);color:var(--te)">${q}</p>${A(ans)}<div class="small" style="margin-top:1vh">${T("Prix approximatifs, nov. 2026","Approximate prices, Nov 2026")}</div>`}
- case "demo":case "feud":{const f=curF();return `<p class="q">${T("Nous avons sondé 100 personnes :","We surveyed 100 people:")} « ${L(f.q)} »</p><div class="xs">${"✕ ".repeat(S.x)}</div><div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
+  return `<div class="big">${p.e}</div><p class="q">${L(p.n)}</p><div class="meta">${L(p.d)} · ${L(p.s)}</div><p class="q" style="font-size:clamp(18px,2.2vw,44px);color:var(--te)">${q}</p>${A(ans)}<div class="small" style="margin-top:1vh">${T("Prix approximatifs, nov. 2026","Approximate prices, Nov 2026")}</div>`}
+ case "demo":case "feud":{const f=curF();return `<div class="meta">${TP("Nous avons sondé 100 personnes","We surveyed 100 people")}</div><p class="q">${L(f.q)}</p><div class="xs">${"✕ ".repeat(S.x)}</div><div class="board">${f.a.map((a,j)=>{const on=S.fs.includes(j)||r;return `<button class="slot ${on?"on":""}" data-f="${j}"><span class="n">${j+1}</span><span class="t">${on?L(a):""}</span>${on?`<span class="p">${a[2]}</span>`:""}</button>`}).join("")}</div><div class="pot">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div>`}
  case "taste":{const t=TASTE[i];return `<p class="q">${L(t.n)}</p><p class="rules" style="text-align:center">${L(t.d)}</p><div class="plates">${["A","B","C","D"].map(x=>`<div class="plate">${x}</div>`).join("")}</div><div class="crit">${t.c.map(c=>`<span class="pill">${L(c)}</span>`).join("")}</div><div class="meta">${L(t.p)}</div>${A(T("Dévoilez les étiquettes !","Reveal the labels!"))}`}
- case "tune":{const s=TUNE[i];return `<div class="vinyl"></div><p class="q" style="margin-top:2vh">${T("Chanson","Song")} #${i+1}</p>${A(`${esc(L(s[0]))}<br><span style="font-size:.55em">${esc(L(s[1]))} · ${s[2]}</span>`)}`}
- case "pw":return `<p class="meta">${T("Mot","Word")} #${i+1} / ${PW.length}</p><p class="q">${T("Un indice d'un seul mot à la fois !","One-word clues only!")}</p>${r?`<div class="pw ans show" style="background:none;box-shadow:none">${L(PW[i])}</div>`:A("")}`;
- case "trivia":{const q=TRIVIA[i],o=S.lang==="en"&&q.oe?q.oe:q.o;return `<p class="q">${L(q.q)}</p><div class="opts4">${o.map((x,k)=>`<div class="opt ${r?(k===q.c?"ok":"no"):""}"><b>${"ABCD"[k]}</b>${esc(x)}</div>`).join("")}</div>`}
+ case "tune":{const s=TUNE[i];return `<div class="vinyl"></div><p class="q" style="margin-top:2vh">${TP("Chanson","Song")} #${i+1}</p>${A(`${L(s[0])}<br><span style="font-size:.55em">${L(s[1])} · ${s[2]}</span>`)}`}
+ case "pw":return `<p class="meta">${TP("Mot","Word")} #${i+1} / ${PW.length}</p><p class="q">${T("Un indice d'un seul mot à la fois !","One-word clues only!")}</p>${r?`<div class="pw ans show" style="background:none;box-shadow:none">${L(PW[i])}</div>`:A("")}`;
+ case "trivia":{const q=TRIVIA[i],o=q.o.map((x,k)=>dual(x,q.oe?q.oe[k]:x));return `<p class="q">${L(q.q)}</p><div class="opts4">${o.map((x,k)=>`<div class="opt ${r?(k===q.c?"ok":"no"):""}"><b>${"ABCD"[k]}</b>${x}</div>`).join("")}</div>`}
  case "minute":{const m=MINUTE[i];return `<p class="q">${L(m.n)}</p><div class="meta">${T("Matériel","You need")} : ${L(m.m)}</div><ol class="rules">${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol><div class="meta">${T("60 secondes · +100 si réussi","60 seconds · +100 if done")}</div>`}
- case "finale":{const f=FINALE[i];return `<span class="tag">${T("Épreuve","Challenge")} ${i+1} · ${T("points doublés","double points")}</span><p class="q" style="margin-top:1.4vh">${L(f.n)}</p><p class="rules" style="text-align:center">${L(f.d)}</p>${A(L(f.a))}`}
+ case "finale":{const f=FINALE[i];return `<span class="tag">${TP("Épreuve","Challenge")} ${i+1} · ${TP("points doublés","double points")}</span><p class="q" style="margin-top:1.4vh">${L(f.n)}</p><p class="rules" style="text-align:center">${L(f.d)}</p>${A(L(f.a))}`}
  }return ""}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 let lastSec=-1;
@@ -2864,13 +2880,13 @@ tvEl.addEventListener("click",e=>{
 });
 tvEl.addEventListener("focusout",e=>{const t=e.target.closest(".tn");if(t)cmd("tn",{t:+t.dataset.t,v:t.textContent.trim()})});
 tvEl.addEventListener("keydown",e=>{if(e.target.closest(".tn")&&e.key==="Enter"){e.preventDefault();e.target.blur()}});
-document.getElementById("tvhelp").innerHTML=`<h2 class="h" style="color:var(--ru)">Raccourcis clavier / Keyboard</h2><div class="help" style="font-size:inherit;columns:2;margin-top:2vh">
-<p><kbd>←</kbd> <kbd>→</kbd> élément précédent / suivant</p><p><kbd>Espace</kbd> révéler / cacher la réponse</p><p><kbd>T</kbd> démarrer / pause minuterie · <kbd>R</kbd> remise à zéro</p><p><kbd>1</kbd>…<kbd>6</kbd> révéler une réponse (Guerre des clans)</p><p><kbd>X</kbd> faute ✕ · <kbd>C</kbd> effacer les fautes</p><p><kbd>Q</kbd> / <kbd>W</kbd> +10 équipe 1 / 2</p><p><kbd>A</kbd> / <kbd>S</kbd> −10 équipe 1 / 2</p><p><kbd>Z</kbd> / <kbd>V</kbd> cagnotte à l'équipe 1 / 2</p><p><kbd>L</kbd> français / English</p><p><kbd>U</kbd> libérer l'animateur (changer de cellulaire)</p><p><kbd>H</kbd> accueil · <kbd>F</kbd> plein écran · <kbd>?</kbd> cette aide</p><p>Clique sur un nom d'équipe pour le changer. Passe la souris sur une équipe pour +10 / −10.</p><p>Mouse over the bottom-right corner for the control bar.</p></div><p><button id="closeHelp">OK</button></p>`;
+document.getElementById("tvhelp").innerHTML=`<h2 class="h" style="color:var(--ru)">Raccourcis clavier<span class="en">Keyboard shortcuts</span></h2><div class="help" style="font-size:inherit;columns:2;margin-top:2vh">
+<p><kbd>←</kbd> <kbd>→</kbd> précédent / suivant · <i>previous / next</i></p><p><kbd>Espace</kbd> révéler / cacher · <i>reveal / hide</i></p><p><kbd>T</kbd> chrono go/pause · <i>timer</i> · <kbd>R</kbd> remise à zéro · <i>reset</i></p><p><kbd>1</kbd>…<kbd>6</kbd> révéler une réponse (Guerre des clans) · <i>reveal an answer (Family Feud)</i></p><p><kbd>X</kbd> faute · <i>strike</i> · <kbd>C</kbd> effacer · <i>clear</i></p><p><kbd>Q</kbd> / <kbd>W</kbd> +10 équipe 1 / 2 · <i>team 1 / 2</i></p><p><kbd>A</kbd> / <kbd>S</kbd> −10 équipe 1 / 2 · <i>team 1 / 2</i></p><p><kbd>Z</kbd> / <kbd>V</kbd> cagnotte à l'équipe 1 / 2 · <i>pot to team 1 / 2</i></p><p><kbd>U</kbd> libérer l'animateur · <i>release host</i></p><p><kbd>H</kbd> accueil · <i>home</i> · <kbd>F</kbd> plein écran · <i>fullscreen</i> · <kbd>?</kbd> aide · <i>help</i></p><p>Clique sur un nom d'équipe pour le changer · <i>Click a team name to rename it</i></p><p>Bouge la souris pour les contrôles · <i>Move the mouse for controls</i></p></div><p><button id="closeHelp">OK</button></p>`;
 document.getElementById("tvhelp").addEventListener("click",e=>{if(e.target.id==="closeHelp")e.currentTarget.classList.remove("on")});
 document.addEventListener("keydown",e=>{
  if(MODE!=="tv"||e.target.isContentEditable||e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;
  const k=e.key,K=k.toLowerCase();
- const map={u:"release",arrowright:"next",arrowleft:"prev"," ":"rev",enter:"rev",t:"tt",r:"tr",x:"x",c:"x0",l:"lang",h:"home",escape:"home"};
+ const map={u:"release",arrowright:"next",arrowleft:"prev"," ":"rev",enter:"rev",t:"tt",r:"tr",x:"x",c:"x0",h:"home",escape:"home"};
  if(map[K]){e.preventDefault();return cmd(map[K])}
  if(K==="q")return cmd("sc",{t:0,d:10});if(K==="w")return cmd("sc",{t:1,d:10});
  if(K==="a")return cmd("sc",{t:0,d:-10});if(K==="s")return cmd("sc",{t:1,d:-10});
@@ -2896,18 +2912,18 @@ function remoteShell(){
   <label class="small">${T("Équipe 1","Team 1")}<input type="text" id="tn0" maxlength="28"></label>
   <label class="small">${T("Équipe 2","Team 2")}<input type="text" id="tn1" maxlength="28"></label>
   <button data-k="test" id="rtest" style="width:100%;margin-top:10px;background:#b3261e">${S.test?T("Quitter le mode test","Exit test mode"):T("Mode test (faux contenu, 8 jeux)","Test mode (fake content, 8 games)")}</button>
-  <div class="row" style="margin-top:10px"><button data-k="lang">FR / EN</button><button id="rreset" style="background:var(--ink)">${T("Scores à zéro","Reset scores")}</button></div>
+  <div class="row" style="margin-top:10px"><button id="rreset" style="background:var(--ink)">${T("Scores à zéro","Reset scores")}</button></div>
   <div id="rmus"></div>
   <p class="small">${T("Les sons jouent sur l'écran TV. Les réponses ne sont visibles qu'ici.","Sounds play on the TV. Answers are only shown here.")}</p></div>`;
 }
-function statusR(){const el=document.getElementById("rst");if(!el)return;const ok=Date.now()-lastState<9000;el.className="st"+(ok?" ok":"");el.textContent=ok?T("TV connectée","TV linked"):((room&&connected)||peer?T("Recherche de la TV…","Looking for TV…")+(CODE?" ("+CODE+")":""):T("Connexion…","Connecting…"));if(!ok&&room&&connected)cmd("hello")}
+function statusR(){const el=document.getElementById("rst");if(!el)return;const ok=Date.now()-lastState<9000;el.className="st"+(ok?" ok":"");el.innerHTML=ok?T("TV connectée","TV linked"):((room&&connected)||peer?T("Recherche de la TV…","Looking for TV…")+(CODE?" ("+CODE+")":""):T("Connexion…","Connecting…"));if(!ok&&room&&connected)cmd("hello")}
 let claimT=0;
 function renderRemote(){
  if(MODE!=="remote")return;
  if(S.host&&S.host!==ME&&lastState){rmEl.dataset.lang="";rmEl.innerHTML=`<div class="sec" style="text-align:center;margin-top:30px"><h1 class="h" style="color:var(--ru);font-size:30px">${T("Animateur déjà connecté","Host already connected")}</h1><p>${T("Un autre cellulaire anime déjà la soirée. Pour prendre sa place, sur l'écran TV : touche U, ou bouge la souris et clique « Libérer l'animateur » en haut. Cette page prendra le relais toute seule.","Another phone is already hosting. To take over, on the TV press U, or move the mouse and click “Release host” at the top. This page will take over by itself.")}</p></div>`;return}
  if(lastState&&!S.host&&Date.now()-claimT>2000){claimT=Date.now();cmd("hello")}
  if(!document.getElementById("rcard")||rmEl.dataset.lang!==S.lang){remoteShell();rmEl.dataset.lang=S.lang}
- {const rt=document.getElementById("rtest");if(rt)rt.textContent=S.test?T("Quitter le mode test","Exit test mode"):T("Mode test (faux contenu, 8 jeux)","Test mode (fake content, 8 games)");const h1=rmEl.querySelector(".rhead .h");if(h1)h1.textContent=S.test?T("Télécommande · TEST","Remote · TEST"):T("Télécommande","Remote")}
+ {const rt=document.getElementById("rtest");if(rt)rt.innerHTML=S.test?T("Quitter le mode test","Exit test mode"):T("Mode test (faux contenu, 8 jeux)","Test mode (fake content, 8 games)");const h1=rmEl.querySelector(".rhead .h");if(h1)h1.innerHTML=S.test?T("Télécommande · TEST","Remote · TEST"):T("Télécommande","Remote")}
  document.getElementById("rgames").innerHTML=`<button data-k="home" class="${S.g?"":"on"}" style="--c:var(--ink)">${T("Accueil","Home")}</button>`+GAMES.map(g=>`<button data-g="${g.id}" class="${S.g===g.id?"on":""}" style="--c:${g.c}">${L(g.n)}</button>`).join("");
  const g=S.g?game(S.g):null;
  const fgo=document.getElementById("fguess"),fv=fgo?fgo.value:"",ff=fgo&&document.activeElement===fgo;
@@ -2937,12 +2953,12 @@ function feudMatch(input,f){
 function hostCard(g){
  const i=idx(),n=DATA[S.g].length;let q="",a="",extra="";
  switch(S.g){
- case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${esc(L(p.s))}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?T("PLUS","HIGHER"):T("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
- case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${T("Réponse dite par l'équipe…","Answer given by the team…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${T("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(TN(S.teams[0]))}</button><button class="tb" data-pot="1">→ ${esc(TN(S.teams[1]))}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
+ case "price":{const p=PRICE[i];q=`${L(ROUNDS[p.r])}<br>${p.e} ${L(p.n)} · ${L(p.d)} · ${L(p.s)}`;a=p.r===1?money(p.p):p.r===2?`${T("Réf.","Ref.")} ${money(p.ref)} → ${p.p>p.ref?TP("PLUS","HIGHER"):TP("MOINS","LOWER")} (${money(p.p)})`:`1935 : ${money(p.old)} · 2026 : ${money(p.p)}`;extra=T("Prix approximatifs : vérifie-les si tu veux être exact.","Approximate prices: double-check if you want them exact.");break}
+ case "demo":case "feud":{const f=curF();q=L(f.q);extra=(PLAY?`<div class="row" style="margin:8px 0"><input type="text" id="fguess" placeholder="${TP("Réponse dite par l'équipe…","Team's answer…")}" autocomplete="off"><button id="fcheck" style="flex:none;background:var(--ru)">${T("Vérifier","Check")}</button></div><div class="small" id="fres">${lastCheck}</div>`:"")+f.a.map((x,j)=>{const on=S.fs.includes(j);return `<button class="fb ${on?"on":""}" data-f="${j}"><span>${j+1}. ${PLAY&&!on?T("Réponse cachée","Hidden answer"):L(x)}</span><b>${PLAY&&!on?"?":x[2]}</b></button>`}).join("")+`<div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Faute","Strike")} (${S.x})</button><button data-k="x0" style="background:var(--ink)">${T("Effacer ✕","Clear ✕")}</button></div><div class="small" style="margin-top:6px">${TP("Cagnotte","Pot")} : <b>${feudPot()}</b></div><div class="row" style="margin-top:6px"><button class="ta" data-pot="0">→ ${esc(TN(S.teams[0]))}</button><button class="tb" data-pot="1">→ ${esc(TN(S.teams[1]))}</button></div><p class="small">${T("Réponses inspirées des sondages classiques de l'émission ; points adaptés.","Answers inspired by classic show surveys; points adapted.")}</p>`;break}
  case "taste":{const t=TASTE[i];q=L(t.n);a=L(t.p);extra=`<p>${L(t.d)}</p><p class="small"><b>${T("Préparation :","Prep:")}</b> ${L(t.h)}</p>`;break}
- case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${esc(L(s[0]))} · ${esc(L(s[1]))} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(L(s[1])+" "+L(s[0]))}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
+ case "tune":{const s=TUNE[i];q=`${T("Chanson","Song")} #${i+1}`;a=`${L(s[0])} · ${L(s[1])} (${s[2]})`;extra=`<a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent((Array.isArray(s[1])?s[1][1]:s[1])+" "+(Array.isArray(s[0])?s[0][1]:s[0]))}" target="_blank" rel="noopener">▶ ${T("Trouver sur YouTube","Find on YouTube")}</a><p class="small">${T("Joue-la depuis ton cell (haut-parleur) pour que le titre ne paraisse pas à la télé. Passe l'intro si elle est trop facile.","Play it from your phone (speaker) so the title doesn't show on TV. Skip the intro if it's too easy.")}</p>`;break}
  case "pw":q=T("Montre ce mot à celui qui donne les indices :","Show this word to the clue-giver:");a=`${PW[i][0]} / ${PW[i][1]}`;break;
- case "trivia":{const t=TRIVIA[i],o=S.lang==="en"&&t.oe?t.oe:t.o;q=L(t.q);a=`${"ABCD"[t.c]}. ${esc(o[t.c])}`;break}
+ case "trivia":{const t=TRIVIA[i],o=t.o.map((x,k)=>dual(x,t.oe?t.oe[k]:x));q=L(t.q);a=`${"ABCD"[t.c]}. ${o[t.c]}`;break}
  case "minute":{const m=MINUTE[i];q=L(m.n);a=T("Matériel : ","You need: ")+L(m.m);extra=`<ol>${m.r.map(x=>`<li>${L(x)}</li>`).join("")}</ol>`;break}
  case "finale":{const f=FINALE[i];q=L(f.n);a=L(f.a);extra=`<p>${L(f.d)}</p>`;break}
  }
@@ -2953,17 +2969,17 @@ function hostCard(g){
 }
 rmEl.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
- if(b.id==="rreset"){if(b.dataset.arm){cmd("reset");delete b.dataset.arm;b.textContent=T("Scores à zéro","Reset scores")}else{b.dataset.arm=1;b.textContent=T("Touche encore pour confirmer","Tap again to confirm");setTimeout(()=>{delete b.dataset.arm},4000)}return}
+ if(b.id==="rreset"){if(b.dataset.arm){cmd("reset");delete b.dataset.arm;b.innerHTML=T("Scores à zéro","Reset scores")}else{b.dataset.arm=1;b.innerHTML=T("Touche encore pour confirmer","Tap again to confirm");setTimeout(()=>{delete b.dataset.arm},4000)}return}
  if(b.id==="playT"){PLAY=!PLAY;try{localStorage.setItem("rgn-play",PLAY?"1":"0")}catch(x){}remoteShell();rmEl.dataset.lang=S.lang;return renderRemote()}
  if(b.id==="peek"){peek=S.g+idx();return renderRemote()}
  if(b.id==="fcheck")return checkGuess();
  if(b.dataset.g){lastCheck="";return cmd("game",{g:b.dataset.g})}
- if(b.dataset.f!==undefined){if(PLAY&&!S.fs.includes(+b.dataset.f)){b.dataset.arm?cmd("fr",{j:+b.dataset.f}):(b.dataset.arm=1,b.querySelector("span").textContent=T("Touche encore pour dévoiler à la TV","Tap again to reveal on TV"));return}return cmd("fr",{j:+b.dataset.f})}
+ if(b.dataset.f!==undefined){if(PLAY&&!S.fs.includes(+b.dataset.f)){b.dataset.arm?cmd("fr",{j:+b.dataset.f}):(b.dataset.arm=1,b.querySelector("span").innerHTML=T("Touche encore pour dévoiler à la TV","Tap again to reveal on TV"));return}return cmd("fr",{j:+b.dataset.f})}
  if(b.dataset.s!==undefined)return cmd("sc",{t:+b.dataset.s,d:+b.dataset.d});
  if(b.dataset.pot!==undefined)return cmd("pot",{t:+b.dataset.pot});
  if(b.dataset.td)return cmd("td",{d:+b.dataset.td});
  if(b.dataset.fx)return cmd("fx",{s:b.dataset.fx});
- if(b.dataset.k){if(b.dataset.k==="lang"){S.lang=S.lang==="fr"?"en":"fr";renderRemote()}cmd(b.dataset.k)}
+ if(b.dataset.k)cmd(b.dataset.k)
 });
 function checkGuess(){const el=document.getElementById("fguess");if(!el||!el.value.trim())return;if(!isF())return;const f=curF();const j=feudMatch(el.value,f);
  if(j<0){lastCheck=`<b style="color:#b3261e">✕ ${T("Pas au tableau","Not on the board")}</b><div class="row" style="margin-top:6px"><button data-k="x" style="background:#b3261e">✕ ${T("Donner la faute","Give the strike")}</button></div><span>${T("Faute de frappe ? Retape la réponse et revérifie.","Typo? Retype it and check again.")}</span>`}
