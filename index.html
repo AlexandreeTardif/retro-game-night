@@ -190,7 +190,8 @@ body.mouse .bar,.bar:hover,.bar:focus-within{opacity:1;pointer-events:auto}
 .awb{background:#fff6e6;border:2px solid #f7c64b;border-radius:14px;padding:8px;margin:8px 0}
 .awok{background:#2f8f3a!important;color:#fff;font-size:17px}.awno{background:#b3261e!important;color:#fff}.awok b{font-family:Shrikhand;font-weight:400;margin-left:.3em}
 .awalt{width:100%;margin-top:6px;background:transparent!important;color:var(--ink)!important;border:1px dashed #0004;font-size:13px;min-height:34px}
-.endscr{position:fixed;inset:0;z-index:44;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#6e1d2b,#2c0910);color:var(--cr2);text-align:center;animation:introbg .6s both}
+.endscr{position:fixed;inset:0;z-index:44;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#6e1d2b,#2c0910);color:var(--cr2);text-align:center;animation:endin .8s ease-out}
+@keyframes endin{from{opacity:0;transform:scale(1.1)}}
 .endscr .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(#f7c64b22 0 10deg,transparent 10deg 20deg);animation:rot 10s linear infinite}
 .endscr .eb{position:relative}.endscr .tro{font-size:clamp(60px,min(12vw,20vh),500px);line-height:1;animation:bump 1.2s infinite}
 .endscr .w{font-family:Shrikhand;color:#f7c64b;font-size:clamp(40px,min(7vw,12vh),330px);line-height:1.05;text-shadow:.05em .05em 0 var(--ru)}
