@@ -166,6 +166,9 @@ body.mouse .bar,.bar:hover,.bar:focus-within{opacity:1;pointer-events:auto}
 .hostans{background:var(--ma);color:var(--mu);border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:900;font-size:22px}
 .hostq{font-weight:800;font-size:18px}
 .small{font-size:14px;opacity:.85}
+.fxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fxb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;color:#fff;text-align:center;line-height:1.1}
+.fxb .fi{font-size:28px;line-height:1}.fxb .ft{font-size:15px;font-weight:900}.fxb .fe{font-size:12px;font-style:italic;opacity:.85}
 .revb{background:var(--ru);font-size:20px}
 .fb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;background:#3c8a7c;margin:5px 0}
 .fb.on{background:var(--mu);color:var(--ink)}
@@ -2915,11 +2918,11 @@ function remoteShell(){
  <button id="playT" style="width:100%;background:${PLAY?"var(--ru)":"var(--ink)"}">${PLAY?T("🙈 Je joue aussi : OUI (réponses cachées)","🙈 I'm playing too: ON (answers hidden)"):T("👀 Je joue aussi : NON (réponses visibles)","👀 I'm playing too: OFF (answers shown)")}</button>
  <div class="sec"><h3>${T("Jeux","Games")}</h3><div class="gbtns" id="rgames"></div></div>
  <div class="sec" id="rcard"></div>
+ <div class="sec"><h3>${T("Sons","Sounds")}</h3><div class="fxg">${[["bravo","👏","Bravo","Bravo","var(--gr)"],["rate","😢","Raté","Miss","#b3261e"],["ding","🔔","Bonne réponse","Correct","var(--te)"],["buzz","❌","Mauvaise réponse","Wrong","var(--ru)"],["fanfare","🎺","Fanfare","Fanfare","var(--ma)"],["drum","🥁","Tambour","Drumroll","var(--ink)"]].map(x=>`<button data-fx="${x[0]}" class="fxb" style="background:${x[4]}"><span class="fi">${x[1]}</span><span class="ft">${x[2]}</span>${x[2]!==x[3]?`<span class="fe">${x[3]}</span>`:""}</button>`).join("")}</div></div>
  <div class="sec"><h3>${T("Minuterie","Timer")}</h3><div class="rclock" id="rclk">0:00</div>
   <div class="row"><button data-k="tt">⏯ ${T("Go / Pause","Go / Pause")}</button><button data-k="tr">↺ ${T("Remettre","Reset")}</button></div>
   <div class="row" style="margin-top:8px">${[15,30,60,90,180].map(d=>`<button data-td="${d}" style="background:var(--ink)">${d}s</button>`).join("")}</div></div>
  <div class="sec" id="rscore"></div>
- <div class="sec"><h3>${T("Sons","Sounds")}</h3><div class="row">${[["bravo",T("👏 Bravo","👏 Bravo")],["rate",T("😢 Raté","😢 Miss")],["ding","Ding"],["buzz","Buzz"],["fanfare","Fanfare"],["drum",T("Tambour","Drum")]].map(s=>`<button data-fx="${s[0]}" style="background:var(--or)">${s[1]}</button>`).join("")}</div></div>
  <div class="sec"><h3>${T("Réglages","Settings")}</h3>
   <label class="small">${T("Équipe 1","Team 1")}<input type="text" id="tn0" maxlength="28"></label>
   <label class="small">${T("Équipe 2","Team 2")}<input type="text" id="tn1" maxlength="28"></label>
